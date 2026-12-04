@@ -1,556 +1,575 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Users, Award, Heart, BookOpen, Music, Calendar, ChevronRight, Star, Globe } from 'lucide-react';
+import { useState } from 'react';
 
 interface HomeProps {
   onNavigate: (page: string) => void;
 }
 
-function useCountUp(target: number, duration = 2000, start = false) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!start) return;
-    let startTime: number | null = null;
-    const step = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / duration, 1);
-      setCount(Math.floor(progress * target));
-      if (progress < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, [target, duration, start]);
-  return count;
-}
+const img = (name: string) => `${import.meta.env.BASE_URL}images/home/${encodeURIComponent(name)}`;
 
-function StatCard({ value, suffix, label, icon: Icon, started }: {
-  value: number; suffix: string; label: string; icon: React.ElementType; started: boolean;
-}) {
-  const count = useCountUp(value, 2000, started);
+/** Subtle paper-grain overlay used on most sections of the design. */
+function Grunge({ className = 'opacity-15' }: { className?: string }) {
   return (
-    <div className="text-center">
-      <div className="flex justify-center mb-3">
-        <div className="bg-orange-100 rounded-full p-4">
-          <Icon size={28} className="text-[#E8760A]" />
-        </div>
-      </div>
-      <div className="text-4xl font-extrabold text-[#1B3A8A]">
-        {count.toLocaleString()}{suffix}
-      </div>
-      <div className="text-gray-600 text-sm mt-1 font-medium">{label}</div>
-    </div>
+    <img
+      src={img('grunge-texture.png')}
+      alt=""
+      aria-hidden
+      className={`pointer-events-none absolute inset-0 h-full w-full max-w-none object-cover ${className}`}
+    />
   );
 }
 
-const events = [
-  {
-    date: 'Jul 12, 2025',
-    title: 'Ugadi Cultural Celebration',
-    location: 'Houston Convention Center, TX',
-    image: `${import.meta.env.BASE_URL}images/CulturalImage1-CMEiyyEM.jpeg`,
-  },
-  {
-    date: 'Aug 15, 2025',
-    title: 'PATA Annual Convention',
-    location: 'Dallas Convention Center, TX',
-    image: `${import.meta.env.BASE_URL}images/CulturalImage2-DnRRJzhN.jpeg`,
-  },
-  {
-    date: 'Sep 20, 2025',
-    title: 'PATA Cultural Awards Night',
-    location: 'Austin Convention Center, TX',
-    image: `${import.meta.env.BASE_URL}images/CulturalImage3-D96AVJoU.jpeg`,
-  },
-];
+/** Orange divider strip with repeating motif. */
+function Band() {
+  return <div className="pata-band" aria-hidden />;
+}
+
+function Eyebrow({ children, className = 'text-pata-ink' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <p className={`font-fraunces wonk font-bold text-[12.8px] leading-[18.6px] tracking-[0.93px] uppercase ${className}`}>
+      {children}
+    </p>
+  );
+}
+
+function SectionTitle({ children, className = 'text-pata-ink' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <h2
+      className={`font-fraunces font-bold text-[32px] md:text-[41.9px] leading-[51.2px] tracking-[-0.58px] ${className}`}
+      style={{ fontVariationSettings: "'SOFT' 0, 'WONK' 1, 'opsz' 36" }}
+    >
+      {children}
+    </h2>
+  );
+}
+
+function PillButton({
+  children,
+  onClick,
+  variant = 'solid',
+  className = '',
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  variant?: 'solid' | 'outline' | 'outline-light';
+  className?: string;
+}) {
+  const styles = {
+    solid: 'bg-pata-orange text-white hover:bg-[#a95d12]',
+    outline: 'border-2 border-pata-orange text-pata-orange hover:bg-pata-orange hover:text-white',
+    'outline-light': 'border-[3px] border-white text-white hover:bg-white/15',
+  }[variant];
+  return (
+    <button
+      onClick={onClick}
+      className={`inline-flex items-center justify-center rounded-[36px] px-[25px] py-[15px] font-dmsans font-semibold text-[18px] md:text-[22px] leading-[23.3px] tracking-[0.12px] whitespace-nowrap transition-colors ${styles} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
 
 const programs = [
   {
-    icon: BookOpen,
     title: 'Paatasala',
-    subtitle: 'Telugu Language School',
-    desc: 'Teaching the richness of Telugu language and culture to the next generation of Telugu-Americans.',
-    stat: '2,000+ Students',
-    color: 'bg-blue-50 border-blue-200',
-    iconBg: 'bg-blue-100',
-    iconColor: 'text-blue-600',
+    logo: 'paatasala.png',
+    logoLeft: 41,
+    desc: 'Teaching the richness of Telugu Language & Culture to the Next Generation of Telugu-Americans.',
   },
   {
-    icon: Music,
     title: 'Kalasala',
-    subtitle: 'Fine Arts Academy',
+    logo: 'kalasala.png',
+    logoLeft: 41,
     desc: 'Classical dance, music, and performing arts programs nurturing Telugu cultural heritage.',
-    stat: '500+ Artists',
-    color: 'bg-orange-50 border-orange-200',
-    iconBg: 'bg-orange-100',
-    iconColor: 'text-orange-600',
   },
   {
-    icon: Heart,
     title: 'Community Services',
-    subtitle: 'Help & Welfare',
+    logo: 'community.png',
+    logoLeft: 64,
     desc: 'Emergency assistance, immigration guidance, and welfare services for the Telugu community.',
-    stat: '3,000+ Helped',
-    color: 'bg-green-50 border-green-200',
-    iconBg: 'bg-green-100',
-    iconColor: 'text-green-600',
   },
   {
-    icon: Users,
     title: 'Matrimonial',
-    subtitle: 'Connecting Hearts',
-    desc: 'Dedicated matrimonial services helping Telugu families find compatible life partners.',
-    stat: '500+ Matches',
-    color: 'bg-rose-50 border-rose-200',
-    iconBg: 'bg-rose-100',
-    iconColor: 'text-rose-600',
+    logo: 'matrimonial.png',
+    logoLeft: 33,
+    desc: 'Dedicated matrimonial services helping Telugu families find  compatible life partners.',
   },
 ];
 
-export default function Home({ onNavigate }: HomeProps) {
-  const statsRef = useRef<HTMLDivElement>(null);
-  const [statsStarted, setStatsStarted] = useState(false);
+const events = [
+  {
+    title: 'Ugadi Cultural Celebration',
+    location: 'Houston Convention Center, TX',
+    image: 'cultural 1.png',
+  },
+  {
+    title: 'PATA Annual Convention',
+    location: 'Dallas Convention Center, TX',
+    image: 'cultural 3.jpeg',
+  },
+  {
+    title: 'PATA Cultural Awards Night',
+    location: 'Austin Convention Center, TX',
+    image: 'cultural 2.jpeg',
+  },
+];
 
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setStatsStarted(true); },
-      { threshold: 0.3 }
-    );
-    if (statsRef.current) obs.observe(statsRef.current);
-    return () => obs.disconnect();
-  }, []);
+const moments = [
+  { src: 'cultural 1.png', alt: 'PATA Award Ceremony' },
+  { src: 'cultural 3.jpeg', alt: 'PATA Annual Convention' },
+  { src: 'cultural 2.jpeg', alt: 'PATA Cultural Awards Night' },
+];
+
+const foundationStats = [
+  { n: '1,000', l: 'Scholarships' },
+  { n: '500+', l: 'Schools Supported' },
+  { n: '100+', l: 'Medical Camps' },
+  { n: '$2M+', l: 'Funds Raised' },
+];
+
+export default function Home({ onNavigate }: HomeProps) {
+  const [slide, setSlide] = useState(0);
 
   const nav = (page: string) => {
     onNavigate(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const prevSlide = () => setSlide((s) => (s - 1 + moments.length) % moments.length);
+  const nextSlide = () => setSlide((s) => (s + 1) % moments.length);
+
   return (
-    <div>
-      {/* Hero */}
-      <section className="relative min-h-[92vh] flex items-center overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url('https://images.pexels.com/photos/1190297/pexels-photo-1190297.jpeg?auto=compress&cs=tinysrgb&w=1600')`,
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0D1F4E]/95 via-[#0D1F4E]/80 to-transparent" />
-
-        {/* Decorative tricolor bar */}
-        <div className="absolute top-0 left-0 right-0 h-1 flex">
-          <div className="flex-1 bg-[#E8760A]" />
-          <div className="flex-1 bg-white" />
-          <div className="flex-1 bg-[#138808]" />
-        </div>
-
-        <div className="relative z-10 max-w-7xl mr-auto px-4 py-20">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-2 mb-6">
-              <Star size={16} className="text-orange-400" fill="currentColor" />
-              <span className="text-orange-400 text-sm font-semibold uppercase tracking-widest">
-                Welcome to PATA
-              </span>
-            </div>
-            <h1 className="text-5xl md:text-6xl font-extrabold text-white leading-tight mb-6">
-              Progressive American<br />
-              <span className="text-[#E8760A]">Telugu Association</span>
-            </h1>
-            <p className="text-gray-300 text-lg leading-relaxed mb-8 max-w-xl">
-              Bridging two great nations — celebrating Telugu culture, language, and heritage while building a thriving community across America.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <button
-                onClick={() => nav('about')}
-                className="bg-[#E8760A] hover:bg-orange-500 text-white font-bold px-8 py-4 rounded-lg transition-all hover:scale-105 flex items-center gap-2 shadow-lg"
-              >
-                Discover PATA <ArrowRight size={18} />
-              </button>
-              <button
-                onClick={() => nav('membership')}
-                className="border-2 border-white text-white hover:bg-white hover:text-[#1B3A8A] font-bold px-8 py-4 rounded-lg transition-all"
-              >
-                Join Us Today
-              </button>
-            </div>
-
-            {/* Quick stats */}
-            <div className="mt-12 flex flex-wrap gap-8">
-              {[
-                { n: '5,000+', l: 'Members' },
-                { n: '50+', l: 'Annual Events' },
-              ].map((s) => (
-                <div key={s.l}>
-                  <div className="text-2xl font-extrabold text-orange-400">{s.n}</div>
-                  <div className="text-gray-400 text-sm">{s.l}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
-          <div className="w-px h-8 bg-white/50" />
-          <div className="w-3 h-3 border-2 border-white/50 rounded-full" />
-        </div>
-      </section>
-
-      {/* Welcome section */}
-      <section className="bg-white py-20">
-        <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-14 items-center">
-          <div>
-            <span className="text-[#E8760A] text-sm font-bold uppercase tracking-widest">Who We Are</span>
-            <h2 className="text-4xl font-extrabold text-[#1B3A8A] mt-2 mb-5 leading-tight">
-              Welcome to PATA
-            </h2>
-            <div className="w-16 h-1 bg-[#E8760A] mb-6" />
-            <p className="text-gray-600 text-base leading-relaxed mb-4">
-              The Progressive American Telugu Association (PATA) is a premier non-profit organization dedicated to uniting Telugu-speaking people across the United States. Founded with a vision to preserve and promote Telugu culture, language, and values, PATA serves as a home away from home for the Telugu diaspora.
-            </p>
-            <p className="text-gray-600 text-base leading-relaxed mb-8">
-              From cultural festivals to educational initiatives, from community services to charitable foundations, PATA is committed to enriching the lives of its members and contributing meaningfully to American society.
-            </p>
+    <div className="bg-white overflow-x-hidden">
+      {/* ───────────── Hero ───────────── */}
+      <section className="relative overflow-hidden bg-pata-cream">
+        <Grunge />
+        <div className="relative z-10 mx-auto flex max-w-[793px] flex-col items-center px-4 pt-8 md:pt-[45px] text-center">
+          <p className="font-fraunces wonk font-bold text-[26px] md:text-[42px] leading-[1.15] tracking-[-0.75px] text-black">
+            మన సంస్కృతి.&nbsp; మన ప్రగతి.
+          </p>
+          <h1
+            style={{ fontVariationSettings: "'SOFT' 0, 'WONK' 1, 'opsz' 54" }}
+            className="font-fraunces font-bold text-[38px] leading-[40px] md:text-[65px] md:leading-[66px] tracking-[-1.16px] text-[#bc6110]">
+            Progressive American
+            <br />
+            Telugu Association
+          </h1>
+          <p className="mt-[5px] max-w-[620px] font-jakarta font-medium text-[16px] md:text-[18px] leading-[32.6px] text-[#0a0a0a]">
+            Bridging two great nations — celebrating Telugu culture, language, and heritage while building a thriving
+            community across America.
+          </p>
+          <div className="mt-2 flex flex-wrap justify-center gap-[22px]">
             <button
               onClick={() => nav('about')}
-              className="flex items-center gap-2 text-[#E8760A] font-bold hover:gap-4 transition-all"
+              className="w-[223px] rounded-[36px] bg-pata-orange px-[19px] py-[15px] font-dmsans font-semibold text-[22px] leading-[23.3px] tracking-[0.12px] text-[#eae9ce] transition-colors hover:bg-[#a95d12]"
             >
-              Read More About Us <ChevronRight size={20} />
+              Discover <span className="font-bold">PATA</span>
             </button>
-          </div>
-          <div className="relative">
-            <img
-              src={`${import.meta.env.BASE_URL}images/CulturalImage2-DnRRJzhN.jpeg`}
-              alt="PATA Community Event"
-              className="rounded-2xl shadow-2xl w-full h-80 object-cover object-top"
-            />
-            <div className="absolute -top-4 -right-4 bg-[#1B3A8A] text-white rounded-xl p-4 shadow-xl">
-              <Globe size={28} className="mb-1" />
-              <div className="text-xs font-semibold">Serving USA</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* President's Message */}
-      <section className="bg-gradient-to-br from-[#0D1F4E] via-[#1B3A8A] to-[#0D1F4E] py-20">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <span className="text-orange-400 text-sm font-bold uppercase tracking-widest">Leadership</span>
-            <h2 className="text-4xl font-extrabold text-white mt-2">Message from the President</h2>
-            <div className="w-16 h-1 bg-[#E8760A] mx-auto mt-4" />
-          </div>
-          <div className="grid md:grid-cols-5 gap-10 items-center max-w-5xl mx-auto">
-            {/* Photo */}
-            <div className="md:col-span-2 flex flex-col items-center">
-              <div className="relative">
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#E8760A] to-orange-300 blur-xl opacity-40 scale-110" />
-                <img
-                  src={`${import.meta.env.BASE_URL}images/DSC02172.jpg`}
-                  alt="James Watt Kommu - President, PATA"
-                  className="relative rounded-2xl shadow-2xl w-64 h-80 object-cover object-top border-4 border-white/20"
-                />
-              </div>
-              <div className="mt-5 text-center">
-                <div className="text-white font-extrabold text-xl">James Watt Kommu</div>
-                <div className="text-orange-400 font-semibold text-sm mt-1">President, PATA</div>
-                <div className="text-blue-300 text-xs mt-0.5">Progressive American Telugu Association</div>
-              </div>
-            </div>
-
-            {/* Message */}
-            <div className="md:col-span-3">
-              <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 shadow-xl">
-                {/* Quote mark */}
-                <div className="text-[#E8760A] text-8xl font-serif leading-none absolute -top-3 left-6 opacity-40 select-none">"</div>
-                <div className="relative z-10 space-y-4 text-blue-100 leading-relaxed text-base">
-                  <p>
-                    Dear PATA Family and Friends,
-                  </p>
-                  <p>
-                    It is my great honor and privilege to serve as the President of the Progressive American Telugu Association. Our organization stands as a beacon of Telugu culture, unity, and progress in the United States — and that is only possible because of the dedication and passion of every one of you.
-                  </p>
-                  <p>
-                    Since our founding, PATA has grown from a small community gathering into a thriving association that celebrates our rich Telugu heritage, supports our youth through education, and gives back through meaningful charitable work. We bridge two great nations — India and America — while carrying the values of our ancestors into the future.
-                  </p>
-                  <p>
-                    I invite every Telugu family to join PATA, participate in our events, and help us write the next inspiring chapter of our community's story. Together, we are stronger, prouder, and unstoppable.
-                  </p>
-                  <p className="font-semibold text-white">
-                    Jai Telugu! Jai PATA!
-                  </p>
-                </div>
-                <div className="mt-6 pt-5 border-t border-white/20 flex items-center gap-3">
-                  <div className="w-10 h-0.5 bg-[#E8760A]" />
-                  <span className="text-orange-400 font-bold text-sm">James Watt Kommu</span>
-                  <span className="text-blue-300 text-sm">— President, PATA</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Programs */}
-      <section className="bg-gray-50 py-20">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-14">
-            <span className="text-[#E8760A] text-sm font-bold uppercase tracking-widest">What We Do</span>
-            <h2 className="text-4xl font-extrabold text-[#1B3A8A] mt-2 mb-3">Our Programs & Services</h2>
-            <div className="w-16 h-1 bg-[#E8760A] mx-auto mb-4" />
-            <p className="text-gray-500 max-w-xl mx-auto">
-              Comprehensive programs designed to preserve culture, educate youth, and support the Telugu community.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {programs.map((p) => (
-              <div
-                key={p.title}
-                className={`rounded-2xl border p-6 ${p.color} hover:shadow-xl transition-all hover:-translate-y-1 cursor-pointer`}
-                onClick={() => nav('programs')}
-              >
-                <div className={`${p.iconBg} rounded-full p-3 w-fit mb-4`}>
-                  <p.icon size={24} className={p.iconColor} />
-                </div>
-                <h3 className="font-bold text-[#1B3A8A] text-lg">{p.title}</h3>
-                <p className="text-xs font-semibold text-gray-500 mb-2">{p.subtitle}</p>
-                <p className="text-gray-600 text-sm leading-relaxed mb-4">{p.desc}</p>
-                <span className="text-xs font-bold text-[#E8760A] bg-orange-100 px-3 py-1 rounded-full">
-                  {p.stat}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="text-center mt-10">
-            <button
-              onClick={() => nav('programs')}
-              className="bg-[#1B3A8A] hover:bg-[#E8760A] text-white font-bold px-8 py-4 rounded-lg transition-colors flex items-center gap-2 mx-auto"
-            >
-              Explore All Programs <ArrowRight size={18} />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats */}
-      {/* <section className="bg-[#1B3A8A] py-20" ref={statsRef}>
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-14">
-            <span className="text-orange-400 text-sm font-bold uppercase tracking-widest">Our Impact</span>
-            <h2 className="text-4xl font-extrabold text-white mt-2">Making a Difference Together</h2>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
-            {[
-              { value: 5000, suffix: '+', label: 'Active Members', icon: Users },
-              { value: 2000, suffix: '+', label: 'Telugu Students', icon: BookOpen },
-              { value: 50, suffix: '+', label: 'Events Per Year', icon: Calendar },
-              { value: 500, suffix: '+', label: 'Scholarships Given', icon: Award },
-            ].map((s) => (
-              <div key={s.label} className="bg-white/10 rounded-2xl p-6 text-center backdrop-blur-sm">
-                <div className="flex justify-center mb-3">
-                  <div className="bg-orange-500/20 rounded-full p-4">
-                    <s.icon size={28} className="text-orange-400" />
-                  </div>
-                </div>
-                <div className="text-4xl font-extrabold text-white">
-                  {statsStarted ? (
-                    <AnimatedCount value={s.value} suffix={s.suffix} />
-                  ) : (
-                    `0${s.suffix}`
-                  )}
-                </div>
-                <div className="text-blue-200 text-sm mt-1 font-medium">{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section> */}
-
-      {/* Events */}
-      <section className="bg-white py-20">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-12 gap-4">
-            <div>
-              <span className="text-[#E8760A] text-sm font-bold uppercase tracking-widest">Latest</span>
-              <h2 className="text-4xl font-extrabold text-[#1B3A8A] mt-1">News & Events</h2>
-              <div className="w-16 h-1 bg-[#E8760A] mt-3" />
-            </div>
-            <button
-              onClick={() => nav('events')}
-              className="flex items-center gap-2 text-[#1B3A8A] border-2 border-[#1B3A8A] hover:bg-[#1B3A8A] hover:text-white font-bold px-5 py-2.5 rounded-lg transition-colors"
-            >
-              All Events <ArrowRight size={16} />
-            </button>
-          </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            {events.map((e) => (
-              <div
-                key={e.title}
-                className="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all hover:-translate-y-1 cursor-pointer"
-                onClick={() => nav('events')}
-              >
-                <div className="relative h-52 overflow-hidden">
-                  <img src={e.image} alt={e.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute top-4 left-4 bg-[#E8760A] text-white text-xs font-bold px-3 py-1 rounded-full">
-                    {e.date}
-                  </div>
-                </div>
-                <div className="p-5">
-                  <h3 className="font-bold text-[#1B3A8A] text-lg mb-2 line-clamp-2">{e.title}</h3>
-                  <p className="text-gray-500 text-sm flex items-center gap-1">
-                    <Calendar size={14} />
-                    {e.location}
-                  </p>
-                  <button className="mt-4 text-[#E8760A] text-sm font-bold flex items-center gap-1 hover:gap-2 transition-all">
-                    Learn More <ChevronRight size={16} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Photo Gallery */}
-      <section className="bg-gray-50 py-20">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <span className="text-[#E8760A] text-sm font-bold uppercase tracking-widest">Our Community</span>
-            <h2 className="text-4xl font-extrabold text-[#1B3A8A] mt-2">PATA Moments</h2>
-            <div className="w-16 h-1 bg-[#E8760A] mx-auto mt-4" />
-            <p className="text-gray-500 mt-4 max-w-xl mx-auto">
-              Real moments from our events, celebrations, and community gatherings across America.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-5">
-            {[
-              {
-                src: `${import.meta.env.BASE_URL}images/CulturalImage1-CMEiyyEM.jpeg`,
-                caption: 'PATA Award Ceremony',
-                tag: 'Awards',
-              },
-              {
-                src: `${import.meta.env.BASE_URL}images/CulturalImage2-DnRRJzhN.jpeg`,
-                caption: 'PATA Annual Convention',
-                tag: 'Convention',
-              },
-              {
-                src: `${import.meta.env.BASE_URL}images/CulturalImage3-D96AVJoU.jpeg`,
-                caption: 'PATA Cultural Program',
-                tag: 'Cultural',
-              },
-            ].map((item) => (
-              <div
-                key={item.src}
-                className="group relative overflow-hidden rounded-2xl shadow-lg cursor-pointer"
-                onClick={() => nav('events')}
-              >
-                <img
-                  src={item.src}
-                  alt={item.caption}
-                  className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0D1F4E]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="absolute bottom-0 left-0 right-0 p-5 translate-y-4 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
-                  <span className="bg-[#E8760A] text-white text-xs font-bold px-3 py-1 rounded-full mb-2 inline-block">
-                    {item.tag}
-                  </span>
-                  <p className="text-white font-bold text-base">{item.caption}</p>
-                </div>
-                {/* Always-visible badge */}
-                <div className="absolute top-4 right-4 bg-[#1B3A8A]/80 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full">
-                  {item.tag}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="text-center mt-10">
-            <button
-              onClick={() => nav('events')}
-              className="inline-flex items-center gap-2 border-2 border-[#1B3A8A] text-[#1B3A8A] hover:bg-[#1B3A8A] hover:text-white font-bold px-8 py-3 rounded-lg transition-colors"
-            >
-              View All Events <ArrowRight size={16} />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Foundation */}
-      <section className="bg-gradient-to-br from-[#0D1F4E] to-[#1B3A8A] py-20 text-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <span className="text-orange-400 text-sm font-bold uppercase tracking-widest">Giving Back</span>
-              <h2 className="text-4xl font-extrabold mt-2 mb-5 leading-tight">
-                PATA Foundation
-              </h2>
-              <div className="w-16 h-1 bg-[#E8760A] mb-6" />
-              <p className="text-blue-200 leading-relaxed mb-6">
-                The PATA Foundation channels the generosity of our community into meaningful change — supporting education, healthcare, disaster relief, and infrastructure in Telugu communities across the US and India.
-              </p>
-              <div className="grid grid-cols-2 gap-4 mb-8">
-                {[
-                  { n: '1,000', l: 'Scholarships' },
-                  { n: '500+', l: 'Schools Supported' },
-                  { n: '100+', l: 'Medical Camps' },
-                  { n: '$2M+', l: 'Funds Raised' },
-                ].map((s) => (
-                  <div key={s.l} className="bg-white/10 rounded-xl p-4">
-                    <div className="text-2xl font-extrabold text-orange-400">{s.n}</div>
-                    <div className="text-blue-200 text-sm">{s.l}</div>
-                  </div>
-                ))}
-              </div>
-              <button
-                onClick={() => nav('foundation')}
-                className="bg-[#E8760A] hover:bg-orange-500 text-white font-bold px-8 py-4 rounded-lg transition-all flex items-center gap-2"
-              >
-                Support Our Mission <ArrowRight size={18} />
-              </button>
-            </div>
-            <div>
-              <img
-                src="https://images.pexels.com/photos/1709003/pexels-photo-1709003.jpeg?auto=compress&cs=tinysrgb&w=800"
-                alt="PATA Foundation"
-                className="rounded-2xl shadow-2xl w-full h-96 object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Join CTA */}
-      <section className="bg-[#E8760A] py-16">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <div className="flex justify-center mb-6">
-            <img
-              src={`${import.meta.env.BASE_URL}images/ab784090-441c-40ef-8c98-6f00d64b7dbe.png`}
-              alt="PATA Logo"
-              className="h-20 w-20 object-contain"
-            />
-          </div>
-          <h2 className="text-4xl font-extrabold text-white mb-4">Join PATA Today</h2>
-          <p className="text-orange-100 text-lg mb-8 max-w-xl mx-auto">
-            Be part of the largest Telugu community organization in America. Together we celebrate, serve, and succeed.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
             <button
               onClick={() => nav('membership')}
-              className="bg-white text-[#E8760A] hover:bg-orange-50 font-bold px-8 py-4 rounded-lg transition-all hover:scale-105 shadow-lg"
+              className="w-[223px] rounded-[36px] border-2 border-pata-orange px-[19px] py-[15px] font-jakarta font-semibold text-[22px] leading-[23.3px] tracking-[0.12px] text-pata-orange transition-colors hover:bg-pata-orange hover:text-white"
             >
-              Become a Member
+              Join Us Today
             </button>
-            <button
-              onClick={() => nav('contact')}
-              className="border-2 border-white text-white hover:bg-white/10 font-bold px-8 py-4 rounded-lg transition-all"
+          </div>
+        </div>
+
+        {/* Illustrated skyline — positions are % of a 1440×430 stage from the design */}
+        <div className="relative -mt-[6.53%] aspect-[1440/430] w-full" aria-hidden>
+          <img
+            src={img('hero-arch-bridge.png')}
+            alt=""
+            className="absolute left-[50%] top-[42.79%] w-[56.04%] max-w-none"
+          />
+          <img
+            src={img('hero-buddha.png')}
+            alt=""
+            className="absolute left-[47.01%] top-[34.42%] h-[79.53%] w-[24.86%] max-w-none object-cover"
+          />
+          <img
+            src={img('hero-golden-gate.png')}
+            alt=""
+            className="absolute left-[-4.93%] top-[23.26%] w-[48.33%] max-w-none -scale-x-100"
+          />
+          <div className="absolute left-[28.33%] top-[2.33%] h-[106.98%] w-[24.86%] overflow-hidden">
+            <img
+              src={img('hero-liberty.png')}
+              alt=""
+              className="absolute left-[-4.49%] top-[12.09%] h-[121.82%] w-[104.35%] max-w-none"
+            />
+          </div>
+          <img
+            src={img('hero-gopuram.png')}
+            alt=""
+            className="absolute left-[40.97%] top-[23.26%] w-[18.06%] max-w-none"
+          />
+        </div>
+      </section>
+
+      <Band />
+
+      {/* ───────────── Welcome to PATA ───────────── */}
+      <section className="relative overflow-hidden bg-[#f6eedd] lg:min-h-[664px]">
+        <div className="absolute inset-x-0 top-[-50px] hidden h-[412px] overflow-hidden opacity-[0.59] md:block">
+          <img src={img('sea-sky.png')} alt="" aria-hidden className="h-full w-full object-cover object-top" />
+        </div>
+        <div className="absolute inset-x-0 bottom-[-60px] h-[362px] overflow-hidden">
+          <img
+            src={img('sea-sky.png')}
+            alt=""
+            aria-hidden
+            className="h-full w-full object-cover"
+            style={{ objectPosition: '50% 93%' }}
+          />
+        </div>
+        <img
+          src={img('sea-bridge.png')}
+          alt=""
+          aria-hidden
+          className="absolute bottom-0 left-0 w-[101.8%] max-w-none translate-y-[34.8%]"
+        />
+        <img
+          src={img('goddess.png')}
+          alt=""
+          aria-hidden
+          className="absolute bottom-[-59px] left-[-38px] hidden h-[567px] w-[378px] max-w-none object-cover md:block"
+        />
+
+        <div className="relative mx-auto max-w-[1440px] px-6 pb-[300px] pt-[58px] md:pl-[310px] md:pr-[100px] lg:pb-0">
+          <h2 className="font-fraunces font-bold" style={{ fontVariationSettings: "'SOFT' 0, 'WONK' 1, 'opsz' 36" }}>
+            <span className="block text-[40px] leading-[51px] tracking-[-0.58px] text-pata-green">Welcome to</span>
+            <span className="-ml-[3px] -mt-[5px] block text-[72px] md:text-[91.5px] leading-[83px] tracking-[-3px] text-pata-plum">
+              PATA
+            </span>
+          </h2>
+          <div className="grid gap-6 font-jakarta text-[18px] leading-[27.9px] text-pata-slate text-justify md:grid-cols-[479px_505px] md:gap-[42px]">
+            <p>
+              The Progressive American Telugu Association (PATA) is a premier non-profit organization dedicated to
+              uniting Telugu-speaking people across the United States. Founded with a vision to preserve and promote
+              Telugu culture, language, and values,
+            </p>
+            <p>
+              From cultural festivals to educational initiatives, from community services to charitable foundations,
+              PATA is committed to enriching the lives of its members and contributing meaningfully to American
+              society.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <Band />
+
+      {/* ───────────── President's message ───────────── */}
+      <section className="relative overflow-hidden bg-pata-ivory">
+        <Grunge />
+        <div className="relative mx-auto max-w-[1440px] lg:min-h-[738px]">
+          <div className="relative mx-auto w-full max-w-[815px] pt-[44px] lg:absolute lg:left-[-40px] lg:top-0 lg:mx-0 lg:w-[815px]">
+            <img
+              src={img('president.png')}
+              alt="James Watt Kommu, President of PATA"
+              className="h-auto w-full"
+            />
+            <div className="relative mx-4 -mt-16 flex flex-col items-center justify-center border-[6px] border-pata-peach bg-pata-brown py-3 text-center md:absolute md:left-[100px] md:top-[600px] md:mx-0 md:mt-0 md:h-[105px] md:w-[616px] md:justify-start md:py-0 md:pt-[5px]">
+              <p className="font-fraunces wonk font-semibold text-[34px] md:pl-[12px] md:text-[46.85px] leading-[59.6px] text-white">
+                James Watt Kommu
+              </p>
+              <p className="font-jakarta font-semibold text-[18px] leading-[18.6px] tracking-[0.47px] text-[#e9e6e7] md:-mt-[4.6px] md:pr-[3px]">
+                President, PATA
+              </p>
+            </div>
+          </div>
+
+          <div className="relative px-6 pb-16 pt-10 lg:ml-[730px] lg:w-[594px] lg:px-0 lg:pb-0 lg:pt-[93px]">
+            <h2
+              className="font-fraunces font-bold leading-[51.2px] tracking-[-0.58px]"
+              style={{ fontVariationSettings: "'SOFT' 0, 'WONK' 1, 'opsz' 36" }}
             >
-              Get in Touch
-            </button>
+              <span className="block text-[36px] text-[#403d3d]">Message from the</span>
+              <span className="block text-[54px] text-pata-maroon">President</span>
+            </h2>
+            <div className="mt-[21px] font-jakarta text-[18px] leading-[27.9px] text-black text-justify lg:pl-[3px]">
+              <p className="mb-[27.9px]">
+                It is my great honor and privilege to serve as the President of the Progressive American Telugu
+                Association. Our organization stands as a beacon of Telugu culture, unity, and progress in the United
+                States — and that is only possible because of the dedication and passion of every one of you.
+              </p>
+              <p>
+                Since our founding, PATA has grown from a small community gathering into a thriving association that
+                celebrates our rich Telugu heritage, supports our youth through education, and gives back through
+                meaningful charitable work. We bridge two great nations — India and America — while carrying the
+                values of our ancestors into the future.
+              </p>
+              <p>
+                I invite every Telugu family to join PATA, participate in our events, and help us write the next
+                inspiring chapter of our community's story. Together, we are stronger, prouder, and unstoppable.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Band />
+
+      {/* ───────────── Programs & Services ───────────── */}
+      <section className="relative overflow-hidden lg:min-h-[859px]">
+        {/* Design places the 1706×922 artwork at x −169, y −5 on a 1440 frame (i.e. centred) */}
+        <img
+          src={img('programs-bg.png')}
+          alt=""
+          aria-hidden
+          className="absolute inset-0 h-full w-full max-w-none object-cover object-top lg:inset-auto lg:left-[calc(50%-889px)] lg:top-[-5px] lg:h-[922px] lg:w-[1706px] lg:object-fill"
+        />
+        <img
+          src={img('programs-left.png')}
+          alt=""
+          aria-hidden
+          className="absolute bottom-[-9px] left-[-88px] hidden h-[224px] w-[299px] max-w-none -scale-x-100 md:block"
+        />
+        <img
+          src={img('programs-right.png')}
+          alt=""
+          aria-hidden
+          className="absolute bottom-[-5px] right-[38px] hidden h-[153px] w-[272px] max-w-none md:block"
+        />
+
+        <div className="relative mx-auto max-w-[1272px] px-4 pb-[200px] pt-[39px] text-center lg:pb-[100px]">
+          <Eyebrow>What we do</Eyebrow>
+          <SectionTitle className="-mt-[4px] text-pata-ink">
+            Our <span className="text-pata-maroon">Programs</span> &amp;{' '}
+            <span className="text-pata-maroon">Services</span>
+          </SectionTitle>
+          <p className="mx-auto max-w-[500px] font-jakarta text-[18px] leading-[27.9px] text-pata-slate">
+            Comprehensive programs designed to preserve culture,
+            <br className="hidden md:block" /> Educate youth&nbsp; and support the Telugu community.
+          </p>
+
+          <div className="mt-[71px] flex flex-wrap justify-center gap-[19px] lg:-translate-x-[1.5px]">
+            {programs.map((p) => (
+              <button
+                key={p.title}
+                onClick={() => nav('programs')}
+                className="relative h-[360px] w-[295px] shrink-0 text-left transition-transform hover:-translate-y-1"
+              >
+                <img src={img('program-card.svg')} alt="" aria-hidden className="absolute left-0 top-0" />
+                <div className="absolute left-[10px] top-[10px] h-[340px] w-[275px] overflow-hidden">
+                  <Grunge className="opacity-[0.13]" />
+                </div>
+                {p.logo === 'community.png' ? (
+                  <div
+                    className="absolute top-[57px] h-[75px] w-[163px] overflow-hidden"
+                    style={{ left: p.logoLeft }}
+                  >
+                    <img
+                      src={img(p.logo)}
+                      alt={p.title}
+                      className="absolute left-0 top-[-3.16%] h-[108.62%] w-full max-w-none"
+                    />
+                  </div>
+                ) : (
+                  <img
+                    src={img(p.logo)}
+                    alt={p.title}
+                    className="absolute top-[59px] h-[70px] w-[210px] max-w-none object-cover"
+                    style={{ left: p.logoLeft }}
+                  />
+                )}
+                <p className="absolute left-1/2 top-[207px] w-[246px] -translate-x-1/2 -translate-y-1/2 text-center font-jakarta text-[18px] leading-[27.9px] text-[#f5f5f7]">
+                  {p.desc}
+                </p>
+              </button>
+            ))}
+          </div>
+
+          <PillButton onClick={() => nav('programs')} className="mt-[46px]">
+            Explore All Programs
+          </PillButton>
+        </div>
+      </section>
+
+      <Band />
+
+      {/* ───────────── News & Events + PATA Moments ───────────── */}
+      <section className="relative overflow-hidden bg-pata-sand">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.08]"
+          aria-hidden
+          style={{
+            backgroundImage: `url('${img('doodle-pattern.png')}')`,
+            backgroundSize: '520px 370px',
+            backgroundRepeat: 'repeat',
+          }}
+        />
+
+        {/* News & Events */}
+        <div className="relative mx-auto max-w-[1240px] px-4 pt-[159px] xl:px-0">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <Eyebrow className="pl-[7px] text-pata-ink">Latest</Eyebrow>
+              <SectionTitle className="-mt-[6px] pl-[5px] text-pata-ink">
+                <span className="text-pata-maroon">News</span> &amp; <span className="text-pata-maroon">Events</span>
+              </SectionTitle>
+            </div>
+            <PillButton onClick={() => nav('events')}>All Events</PillButton>
+          </div>
+
+          <div className="mt-[41px] grid justify-center gap-5 md:grid-cols-[repeat(auto-fit,400px)]">
+            {events.map((e) => (
+              <button
+                key={e.title}
+                onClick={() => nav('events')}
+                className="relative h-[334px] w-[400px] max-w-full bg-pata-brown text-left transition-transform hover:-translate-y-1"
+              >
+                <div className="absolute left-[18px] top-[21px] h-[227px] w-[363px] max-w-[calc(100%-36px)] overflow-hidden bg-[#a9a9a9]">
+                  <img src={img(e.image)} alt={e.title} className="absolute inset-0 h-full w-full object-cover" />
+                </div>
+                <div className="absolute left-[16px] top-[260px] right-4">
+                  <p className="truncate font-fraunces wonk font-semibold text-[25.6px] leading-[32.6px] text-white">
+                    {e.title}
+                  </p>
+                  <p className="pl-[2px] font-jakarta text-[18px] leading-[23.3px] text-white">{e.location}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* PATA Moments */}
+        <div className="relative mx-auto max-w-[1240px] px-4 pb-[133px] pt-[276px] text-center">
+          <Eyebrow className="text-[#132b5b]">Our community</Eyebrow>
+          <SectionTitle className="-mt-[4px] text-pata-ink">
+            <span className="text-pata-maroon">PATA</span> Moments
+          </SectionTitle>
+          <p className="font-jakarta font-medium text-[18px] leading-[27.9px] text-pata-slate">
+            Real moments from our events, celebrations, and community gatherings across America.
+          </p>
+
+          <div className="relative mx-auto mt-[13px] w-full max-w-[860px] bg-pata-rust px-[5%] pb-[109px] pt-[43px] md:h-[626px] md:px-[41px]">
+            <div className="relative aspect-[779/487] w-full overflow-hidden">
+              {moments.map((m, i) => (
+                <img
+                  key={m.src}
+                  src={img(m.src)}
+                  alt={m.alt}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+                    i === slide ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              ))}
+            </div>
+            <div className="absolute bottom-[17px] left-[5%] flex gap-[37px] md:left-[42px]">
+              <button
+                onClick={prevSlide}
+                aria-label="Previous photo"
+                className="relative size-[62px] transition-transform hover:scale-105"
+              >
+                <img src={img('circle.svg')} alt="" aria-hidden className="absolute left-0 top-0" />
+                <span className="absolute left-[14.5px] top-[14.5px] flex size-[33px] -scale-x-100 items-center justify-center">
+                  <img src={img('arrow-left.svg')} alt="" aria-hidden />
+                </span>
+              </button>
+              <button
+                onClick={nextSlide}
+                aria-label="Next photo"
+                className="relative size-[62px] transition-transform hover:scale-105"
+              >
+                <img src={img('circle.svg')} alt="" aria-hidden className="absolute left-0 top-0" />
+                <img src={img('arrow-right.svg')} alt="" aria-hidden className="absolute left-[14.5px] top-[14.5px]" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Band />
+
+      {/* ───────────── Foundation + Join ───────────── */}
+      <section className="relative overflow-hidden">
+        <div
+          className="absolute inset-x-0 bottom-[-148px] top-[-40px]"
+          aria-hidden
+          style={{ backgroundImage: 'linear-gradient(to bottom, #8ab1bd 0%, #9eaea7 32.811%, #ffd2a6 92.225%)' }}
+        />
+        <Grunge />
+
+        {/* PATA Foundation */}
+        <div className="relative mx-auto max-w-[1240px] px-4 pt-[100px] xl:px-0">
+          <p className="pl-1 font-jakarta font-bold text-[12.8px] leading-[18.6px] tracking-[0.93px] uppercase text-pata-ink">
+            Giving back
+          </p>
+          <div className="mt-[6px] flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-[915px]">
+              <SectionTitle className="pl-[3px] text-pata-navy">
+                <span className="text-pata-maroon">PATA</span> Foundation
+              </SectionTitle>
+              <p className="mt-[2px] pl-1 font-jakarta text-[18px] leading-[27.9px] text-[#f5f5f7]">
+                The PATA Foundation channels the generosity of our community into meaningful change — supporting
+                education, healthcare, disaster relief, and infrastructure in Telugu communities across the US and
+                India.
+              </p>
+            </div>
+            <PillButton onClick={() => nav('foundation')} className="mb-[7px] mr-[2px]">
+              Support Our Mission
+            </PillButton>
+          </div>
+
+          <img
+            src={img('cultural 2.jpeg')}
+            alt="PATA Foundation event"
+            className="mt-[15px] aspect-[1240/451] w-full object-cover"
+          />
+
+          <div className="mt-[17px] grid grid-cols-2 gap-[15px] lg:grid-cols-[repeat(4,295px)] lg:gap-[20px]">
+            {foundationStats.map((s, i) => (
+              <div
+                key={s.l}
+                className="min-h-[93px] bg-pata-orange pb-2 pr-4 pt-[5px] lg:h-[93px] lg:pb-0"
+                style={{ paddingLeft: 16 - i }}
+              >
+                <p className="font-fraunces wonk font-semibold text-[36px] md:text-[48.7px] leading-[62.6px] tracking-[-0.43px] text-white">
+                  {s.n}
+                </p>
+                <p className="-mt-[8px] pl-[3px] font-jakarta text-[15.1px] leading-[23.3px] text-[#d9d6d6]">{s.l}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Join PATA */}
+        <div className="relative mx-auto max-w-[1240px] px-4 pb-[141px] pt-[112px] xl:px-0">
+          <img
+            src={img('logo.png')}
+            alt="PATA logo"
+            className="absolute left-1/2 top-[112px] z-10 size-[180px] -translate-x-1/2 md:size-[270px]"
+          />
+          <div
+            className="relative mt-[90px] overflow-hidden rounded-[39px] pb-[clamp(120px,23vw,284px)] pt-[110px] text-center md:mt-[124px] md:pt-[143px] lg:h-[616px] lg:pb-0"
+            style={{ backgroundImage: 'linear-gradient(to bottom, #4cb7ec 0%, #9eaea7 61.082%, #ffa355 92.225%)' }}
+          >
+            <Grunge />
+            <img
+              src={img('join-skyline.png')}
+              alt=""
+              aria-hidden
+              className="absolute bottom-0 left-[-1%] w-[102.3%] max-w-none translate-y-[13.7%]"
+            />
+            <div className="relative px-4">
+              <SectionTitle className="text-white">
+                Join <span className="text-pata-maroon">PATA</span> Today
+              </SectionTitle>
+              <p className="font-jakarta text-[17px] md:text-[20px] leading-[32.6px] text-pata-ink">
+                Be part of the largest Telugu community organization in America.
+                <br />
+                Together we celebrate, serve, and succeed.
+              </p>
+              <div className="mt-[18px] flex flex-wrap items-start justify-center gap-[19px]">
+                <PillButton onClick={() => nav('membership')}>Become a Member</PillButton>
+                <PillButton onClick={() => nav('contact')} variant="outline-light">
+                  Get in Touch
+                </PillButton>
+              </div>
+            </div>
           </div>
         </div>
       </section>
     </div>
   );
-}
-
-function AnimatedCount({ value, suffix }: { value: number; suffix: string }) {
-  const count = useCountUp(value, 2000, true);
-  return <>{count.toLocaleString()}{suffix}</>;
 }
