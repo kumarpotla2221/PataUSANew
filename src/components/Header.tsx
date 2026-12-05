@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 
 interface HeaderProps {
@@ -17,6 +17,15 @@ const navLinks = [
 
 export default function Header({ currentPage, onNavigate }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Switch to the frosted-glass look once the page has scrolled away from the top
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleNav = (page: string) => {
     onNavigate(page);
@@ -25,12 +34,20 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
   };
 
   return (
-    <header className="relative z-20 overflow-hidden bg-pata-cream">
+    <header
+      className={`sticky top-0 z-50 overflow-hidden transition-[background-color,box-shadow,border-color] duration-300 ${
+        scrolled
+          ? 'border-b border-white/40 bg-pata-cream/60 shadow-[0_8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl backdrop-saturate-150'
+          : 'border-b border-transparent bg-pata-cream'
+      }`}
+    >
       <img
         src={`${import.meta.env.BASE_URL}images/home/grunge-texture.webp`}
         alt=""
         aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full max-w-none object-cover opacity-15"
+        className={`pointer-events-none absolute inset-0 h-full w-full max-w-none object-cover transition-opacity duration-300 ${
+          scrolled ? 'opacity-0' : 'opacity-15'
+        }`}
       />
       <div className="relative mx-auto flex h-[108px] max-w-[1440px] items-center justify-between px-4 lg:pl-[113px] lg:pr-[105px]">
         <button onClick={() => handleNav('home')} className="flex shrink-0 items-center gap-3">
@@ -70,7 +87,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
       </div>
 
       {mobileOpen && (
-        <div className="relative border-t border-pata-orange/30 bg-pata-cream xl:hidden">
+        <div className="relative max-h-[calc(100vh-108px)] overflow-y-auto border-t border-pata-orange/30 bg-pata-cream/80 backdrop-blur-xl xl:hidden">
           {navLinks.map((link) => (
             <button
               key={link.page}
