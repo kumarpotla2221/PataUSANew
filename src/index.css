@@ -14,6 +14,46 @@
 }
 
 @layer utilities {
+  /* Fraunces "wonky" display cut used throughout the home design */
+  /* Figma renders these un-sized Fraunces texts at an optical size of ~20 */
+  .wonk {
+    font-variation-settings: 'SOFT' 0, 'WONK' 1, 'opsz' 20;
+  }
+
+  /* Decorative orange divider band with repeating motif */
+  .pata-band {
+    background-color: #c16c19;
+    height: 62px;
+    position: relative;
+    z-index: 10;
+  }
+  .pata-band::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 14px;
+    height: 33px;
+    background-image: url('/images/home/border-pattern.png');
+    background-repeat: repeat-x;
+    background-size: 310px auto;
+    background-position: -20px center;
+    animation: pata-band-scroll 12s linear infinite;
+  }
+  @keyframes pata-band-scroll {
+    from {
+      background-position-x: -20px;
+    }
+    to {
+      background-position-x: -330px; /* one tile (310px) further left → seamless loop */
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pata-band::after {
+      animation: none;
+    }
+  }
+
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;

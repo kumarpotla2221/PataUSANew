@@ -1,8 +1,39 @@
-import { MapPin, Mail, Phone, Facebook, Twitter, Youtube, Instagram } from 'lucide-react';
-
 interface FooterProps {
   onNavigate: (page: string) => void;
 }
+
+const asset = (name: string) => `${import.meta.env.BASE_URL}images/home/${name}`;
+
+const quickLinks = [
+  { label: 'Home', page: 'home' },
+  { label: 'About PATA', page: 'about' },
+  { label: 'Upcoming Events', page: 'events' },
+  { label: 'Cultural Programs', page: 'programs' },
+  { label: 'PATA Foundation', page: 'foundation' },
+  { label: 'Membership', page: 'membership' },
+  { label: 'Contact Us', page: 'contact' },
+];
+
+const programLinks = [
+  'Paatasala - Telugu School',
+  'Kalasala - Fine Arts',
+  'Community Services',
+  'Scholarships',
+  'Cultural Festivals',
+  'Matrimonial Services',
+  'Youth Programs',
+];
+
+function ColumnHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h4 className="font-jakarta font-bold text-[12.8px] leading-[18.6px] tracking-[0.93px] uppercase text-pata-brown">
+      {children}
+    </h4>
+  );
+}
+
+const linkClass =
+  'font-jakarta text-[15.1px] leading-[23.3px] text-[#132b5b] text-left transition-colors hover:text-pata-maroon';
 
 export default function Footer({ onNavigate }: FooterProps) {
   const handleNav = (page: string) => {
@@ -11,136 +42,83 @@ export default function Footer({ onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="bg-[#0D1F4E] text-white">
-      {/* Main footer */}
-      <div className="max-w-7xl mx-auto px-4 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-        {/* Brand */}
-        <div>
-          <div className="flex items-center gap-3 mb-5">
-            <img
-              src={`${import.meta.env.BASE_URL}images/ab784090-441c-40ef-8c98-6f00d64b7dbe.png`}
-              alt="PATA Logo"
-              className="h-16 w-16 object-contain"
-            />
-            <div>
-              <div className="font-extrabold text-xl text-white">PATA</div>
-              <div className="text-orange-400 text-xs font-semibold">Progressive American</div>
-              <div className="text-green-400 text-xs font-semibold">Telugu Association</div>
-            </div>
-          </div>
-          <p className="text-gray-300 text-sm leading-relaxed mb-5">
-            Uniting the Telugu community across America, celebrating our heritage, and building a stronger tomorrow together.
-          </p>
-          <div className="flex gap-3">
-            {[Facebook, Twitter, Youtube, Instagram].map((Icon, i) => (
-              <a
-                key={i}
-                href="#"
-                className="bg-[#1B3A8A] hover:bg-[#E8760A] transition-colors rounded-full p-2"
-              >
-                <Icon size={16} />
-              </a>
-            ))}
-          </div>
-        </div>
+    <footer>
+      <div className="pata-band" aria-hidden />
+      <div
+        className="relative overflow-hidden pb-[190px] lg:min-h-[461px]"
+        style={{
+          backgroundColor: '#c0563f',
+          backgroundImage: 'linear-gradient(to bottom, #ffa355 40.392%, #8f033b 132.11%)',
+          backgroundSize: '100% 761px',
+          backgroundPosition: '0 -31px',
+          backgroundRepeat: 'no-repeat',
+        }}
+      >
+        <img
+          src={asset('footer-skyline.png')}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute bottom-[-149px] left-1/2 w-[1700px] max-w-none -translate-x-1/2"
+        />
 
-        {/* Quick Links */}
-        <div>
-          <h4 className="text-orange-400 font-bold uppercase text-sm tracking-widest mb-5 border-b border-orange-400/30 pb-2">
-            Quick Links
-          </h4>
-          <ul className="space-y-2">
-            {[
-              { label: 'Home', page: 'home' },
-              { label: 'About PATA', page: 'about' },
-              { label: 'Upcoming Events', page: 'events' },
-              { label: 'Cultural Programs', page: 'programs' },
-              { label: 'PATA Foundation', page: 'foundation' },
-              { label: 'Membership', page: 'membership' },
-              { label: 'Contact Us', page: 'contact' },
-            ].map((link) => (
-              <li key={link.page}>
-                <button
-                  onClick={() => handleNav(link.page)}
-                  className="text-gray-300 hover:text-orange-400 text-sm transition-colors flex items-center gap-2"
-                >
-                  <span className="text-orange-500">›</span>
-                  {link.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Programs */}
-        <div>
-          <h4 className="text-orange-400 font-bold uppercase text-sm tracking-widest mb-5 border-b border-orange-400/30 pb-2">
-            Our Programs
-          </h4>
-          <ul className="space-y-2">
-            {[
-              'Paatasala - Telugu School',
-              'Kalasala - Fine Arts',
-              'Community Services',
-              'Scholarships',
-              'Cultural Festivals',
-              'Matrimonial Services',
-              'Youth Programs',
-            ].map((item) => (
-              <li key={item}>
-                <button
-                  onClick={() => handleNav('programs')}
-                  className="text-gray-300 hover:text-orange-400 text-sm transition-colors flex items-center gap-2"
-                >
-                  <span className="text-orange-500">›</span>
-                  {item}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Contact */}
-        <div>
-          <h4 className="text-orange-400 font-bold uppercase text-sm tracking-widest mb-5 border-b border-orange-400/30 pb-2">
-            Reach Us
-          </h4>
-          <ul className="space-y-4">
-            <li className="flex gap-3">
-              <MapPin size={18} className="text-orange-400 shrink-0 mt-0.5" />
-              <span className="text-gray-300 text-sm leading-relaxed">
-                1234 Telugu Way,<br />Houston, TX 77001
-              </span>
-            </li>
-            <li className="flex gap-3 items-center">
-              <Phone size={18} className="text-orange-400 shrink-0" />
-              <a href="tel:+18555555555" className="text-gray-300 text-sm hover:text-orange-400 transition-colors">
-                +1 (855) PATA-USA
-              </a>
-            </li>
-            <li className="flex gap-3 items-center">
-              <Mail size={18} className="text-orange-400 shrink-0" />
-              <a href="mailto:info@patausa.org" className="text-gray-300 text-sm hover:text-orange-400 transition-colors">
-                info@patausa.org
-              </a>
-            </li>
-          </ul>
-          <button
-            onClick={() => handleNav('membership')}
-            className="mt-6 w-full bg-[#E8760A] hover:bg-orange-500 text-white font-semibold py-3 rounded-lg transition-colors text-sm"
-          >
-            Join PATA Today
+        <div className="relative mx-auto grid max-w-[1440px] gap-10 px-6 pt-[45px] md:grid-cols-2 lg:grid-cols-[421px_248px_272px_1fr] lg:gap-0 lg:pl-[102px] lg:pr-[100px]">
+          <button onClick={() => handleNav('home')} className="flex items-start gap-3 self-start text-left">
+            <img src={asset('logo.png')} alt="PATA Logo" className="size-[82px] object-cover" />
+            <span className="pt-[22px] font-telugu font-black uppercase text-[#b05b08] text-[20.45px] leading-[1.08]">
+              Progressive American
+              <br />
+              Telugu Association
+            </span>
           </button>
-        </div>
-      </div>
 
-      {/* Bottom bar */}
-      <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
-          <p>© {new Date().getFullYear()} Progressive American Telugu Association. All rights reserved.</p>
-          <div className="flex gap-4">
-            <button onClick={() => handleNav('contact')} className="hover:text-orange-400 transition-colors">Privacy Policy</button>
-            <button onClick={() => handleNav('contact')} className="hover:text-orange-400 transition-colors">Terms of Use</button>
+          <div className="flex flex-col gap-[18.6px] lg:pt-[15px]">
+            <ColumnHeading>Quick Links</ColumnHeading>
+            <ul className="flex flex-col gap-[5px]">
+              {quickLinks.map((l) => (
+                <li key={l.label}>
+                  <button onClick={() => handleNav(l.page)} className={linkClass}>
+                    {l.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-col gap-[18.6px] lg:pt-[15px]">
+            <ColumnHeading>Our Programs</ColumnHeading>
+            <ul className="flex flex-col gap-[5px]">
+              {programLinks.map((l) => (
+                <li key={l}>
+                  <button onClick={() => handleNav('programs')} className={linkClass}>
+                    {l}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-col gap-[18.6px] lg:pt-[17px]">
+            <ColumnHeading>Reach Us</ColumnHeading>
+            <div className="flex flex-col gap-[9.3px]">
+              <div className="flex items-start gap-[4.65px]">
+                <img src={asset('icon-location.svg')} alt="" aria-hidden className="shrink-0" />
+                <span className={linkClass}>1234 Telugu Way, Houston, TX 77001</span>
+              </div>
+              <a href="tel:+18555555555" className="flex items-center gap-[4.65px]">
+                <img src={asset('icon-phone.svg')} alt="" aria-hidden className="shrink-0" />
+                <span className={linkClass}>+1 (855) PATA-USA</span>
+              </a>
+              <a href="mailto:info@patausa.org" className="flex items-center gap-[4.65px]">
+                <img src={asset('icon-mail.svg')} alt="" aria-hidden className="shrink-0" />
+                <span className={linkClass}>info@patausa.org</span>
+              </a>
+            </div>
+            <button
+              onClick={() => handleNav('membership')}
+              className="w-full rounded-[27px] bg-pata-brown px-[28px] py-[9.3px] font-jakarta font-semibold text-[16.3px] leading-[23.3px] tracking-[0.12px] text-white transition-colors hover:bg-[#5a2a00]"
+            >
+              Join PATA Today
+            </button>
           </div>
         </div>
       </div>
