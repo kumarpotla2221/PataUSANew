@@ -4,7 +4,12 @@ interface HomeProps {
   onNavigate: (page: string) => void;
 }
 
-const img = (name: string) => `${import.meta.env.BASE_URL}images/home/${encodeURIComponent(name)}`;
+/** Serves the optimized .webp version of each home-page image (originals kept in public/images/home). */
+const img = (name: string) =>
+  `${import.meta.env.BASE_URL}images/home/${encodeURIComponent(name.replace(/\.(png|jpe?g)$/i, '.webp'))}`;
+
+/** For images below the hero: let the browser defer them until they're near the viewport. */
+const lazy = { loading: 'lazy', decoding: 'async' } as const;
 
 /** Subtle paper-grain overlay used on most sections of the design. */
 function Grunge({ className = 'opacity-15' }: { className?: string }) {
@@ -13,6 +18,7 @@ function Grunge({ className = 'opacity-15' }: { className?: string }) {
       src={img('grunge-texture.png')}
       alt=""
       aria-hidden
+      {...lazy}
       className={`pointer-events-none absolute inset-0 h-full w-full max-w-none object-cover ${className}`}
     />
   );
@@ -210,10 +216,11 @@ export default function Home({ onNavigate }: HomeProps) {
       {/* ───────────── Welcome to PATA ───────────── */}
       <section className="relative overflow-hidden bg-[#f6eedd] lg:min-h-[664px]">
         <div className="absolute inset-x-0 top-[-50px] hidden h-[412px] overflow-hidden opacity-[0.59] md:block">
-          <img src={img('sea-sky.png')} alt="" aria-hidden className="h-full w-full object-cover object-top" />
+          <img {...lazy} src={img('sea-sky.png')} alt="" aria-hidden className="h-full w-full object-cover object-top" />
         </div>
         <div className="absolute inset-x-0 bottom-[-60px] h-[362px] overflow-hidden">
           <img
+            {...lazy}
             src={img('sea-sky.png')}
             alt=""
             aria-hidden
@@ -222,12 +229,14 @@ export default function Home({ onNavigate }: HomeProps) {
           />
         </div>
         <img
+          {...lazy}
           src={img('sea-bridge.png')}
           alt=""
           aria-hidden
           className="absolute bottom-0 left-0 w-[101.8%] max-w-none translate-y-[34.8%]"
         />
         <img
+          {...lazy}
           src={img('goddess.png')}
           alt=""
           aria-hidden
@@ -264,6 +273,7 @@ export default function Home({ onNavigate }: HomeProps) {
         <div className="relative mx-auto max-w-[1440px] lg:min-h-[738px]">
           <div className="relative mx-auto w-full max-w-[815px] pt-[44px] lg:absolute lg:left-[-40px] lg:top-0 lg:mx-0 lg:w-[815px]">
             <img
+              {...lazy}
               src={img('president.png')}
               alt="James Watt Kommu, President of PATA"
               className="h-auto w-full"
@@ -313,18 +323,21 @@ export default function Home({ onNavigate }: HomeProps) {
       <section className="relative overflow-hidden lg:min-h-[859px]">
         {/* Design places the 1706×922 artwork at x −169, y −5 on a 1440 frame (i.e. centred) */}
         <img
+          {...lazy}
           src={img('programs-bg.png')}
           alt=""
           aria-hidden
           className="absolute inset-0 h-full w-full max-w-none object-cover object-top lg:inset-auto lg:left-[calc(50%-889px)] lg:top-[-5px] lg:h-[922px] lg:w-[1706px] lg:object-fill"
         />
         <img
+          {...lazy}
           src={img('programs-left.png')}
           alt=""
           aria-hidden
           className="absolute bottom-[-9px] left-[-88px] hidden h-[224px] w-[299px] max-w-none -scale-x-100 md:block"
         />
         <img
+          {...lazy}
           src={img('programs-right.png')}
           alt=""
           aria-hidden
@@ -349,7 +362,7 @@ export default function Home({ onNavigate }: HomeProps) {
                 onClick={() => nav('programs')}
                 className="relative h-[360px] w-[295px] shrink-0 text-left transition-transform hover:-translate-y-1"
               >
-                <img src={img('program-card.svg')} alt="" aria-hidden className="absolute left-0 top-0" />
+                <img {...lazy} src={img('program-card.svg')} alt="" aria-hidden className="absolute left-0 top-0" />
                 <div className="absolute left-[10px] top-[10px] h-[340px] w-[275px] overflow-hidden">
                   <Grunge className="opacity-[0.13]" />
                 </div>
@@ -359,6 +372,7 @@ export default function Home({ onNavigate }: HomeProps) {
                     style={{ left: p.logoLeft }}
                   >
                     <img
+                      {...lazy}
                       src={img(p.logo)}
                       alt={p.title}
                       className="absolute left-0 top-[-3.16%] h-[108.62%] w-full max-w-none"
@@ -366,6 +380,7 @@ export default function Home({ onNavigate }: HomeProps) {
                   </div>
                 ) : (
                   <img
+                    {...lazy}
                     src={img(p.logo)}
                     alt={p.title}
                     className="absolute top-[59px] h-[70px] w-[210px] max-w-none object-cover"
@@ -419,7 +434,7 @@ export default function Home({ onNavigate }: HomeProps) {
                 className="relative h-[334px] w-[400px] max-w-full bg-pata-brown text-left transition-transform hover:-translate-y-1"
               >
                 <div className="absolute left-[18px] top-[21px] h-[227px] w-[363px] max-w-[calc(100%-36px)] overflow-hidden bg-[#a9a9a9]">
-                  <img src={img(e.image)} alt={e.title} className="absolute inset-0 h-full w-full object-cover" />
+                  <img {...lazy} src={img(e.image)} alt={e.title} className="absolute inset-0 h-full w-full object-cover" />
                 </div>
                 <div className="absolute left-[16px] top-[260px] right-4">
                   <p className="truncate font-fraunces wonk font-semibold text-[25.6px] leading-[32.6px] text-white">
@@ -446,6 +461,7 @@ export default function Home({ onNavigate }: HomeProps) {
             <div className="relative aspect-[779/487] w-full overflow-hidden">
               {moments.map((m, i) => (
                 <img
+                  {...lazy}
                   key={m.src}
                   src={img(m.src)}
                   alt={m.alt}
@@ -461,9 +477,9 @@ export default function Home({ onNavigate }: HomeProps) {
                 aria-label="Previous photo"
                 className="relative size-[62px] transition-transform hover:scale-105"
               >
-                <img src={img('circle.svg')} alt="" aria-hidden className="absolute left-0 top-0" />
+                <img {...lazy} src={img('circle.svg')} alt="" aria-hidden className="absolute left-0 top-0" />
                 <span className="absolute left-[14.5px] top-[14.5px] flex size-[33px] -scale-x-100 items-center justify-center">
-                  <img src={img('arrow-left.svg')} alt="" aria-hidden />
+                  <img {...lazy} src={img('arrow-left.svg')} alt="" aria-hidden />
                 </span>
               </button>
               <button
@@ -471,8 +487,8 @@ export default function Home({ onNavigate }: HomeProps) {
                 aria-label="Next photo"
                 className="relative size-[62px] transition-transform hover:scale-105"
               >
-                <img src={img('circle.svg')} alt="" aria-hidden className="absolute left-0 top-0" />
-                <img src={img('arrow-right.svg')} alt="" aria-hidden className="absolute left-[14.5px] top-[14.5px]" />
+                <img {...lazy} src={img('circle.svg')} alt="" aria-hidden className="absolute left-0 top-0" />
+                <img {...lazy} src={img('arrow-right.svg')} alt="" aria-hidden className="absolute left-[14.5px] top-[14.5px]" />
               </button>
             </div>
           </div>
@@ -512,6 +528,7 @@ export default function Home({ onNavigate }: HomeProps) {
           </div>
 
           <img
+            {...lazy}
             src={img('cultural 2.jpeg')}
             alt="PATA Foundation event"
             className="mt-[15px] aspect-[1240/451] w-full object-cover"
@@ -536,6 +553,7 @@ export default function Home({ onNavigate }: HomeProps) {
         {/* Join PATA */}
         <div className="relative mx-auto max-w-[1240px] px-4 pb-[141px] pt-[112px] xl:px-0">
           <img
+            {...lazy}
             src={img('logo.png')}
             alt="PATA logo"
             className="absolute left-1/2 top-[112px] z-10 size-[180px] -translate-x-1/2 md:size-[270px]"
@@ -546,6 +564,7 @@ export default function Home({ onNavigate }: HomeProps) {
           >
             <Grunge />
             <img
+              {...lazy}
               src={img('join-skyline.png')}
               alt=""
               aria-hidden

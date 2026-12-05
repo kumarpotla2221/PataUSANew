@@ -27,7 +27,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
   return (
     <header className="relative z-20 overflow-hidden bg-pata-cream">
       <img
-        src={`${import.meta.env.BASE_URL}images/home/grunge-texture.png`}
+        src={`${import.meta.env.BASE_URL}images/home/grunge-texture.webp`}
         alt=""
         aria-hidden
         className="pointer-events-none absolute inset-0 h-full w-full max-w-none object-cover opacity-15"
@@ -35,7 +35,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
       <div className="relative mx-auto flex h-[108px] max-w-[1440px] items-center justify-between px-4 lg:pl-[113px] lg:pr-[105px]">
         <button onClick={() => handleNav('home')} className="flex shrink-0 items-center gap-3">
           <img
-            src={`${import.meta.env.BASE_URL}images/home/logo.png`}
+            src={`${import.meta.env.BASE_URL}images/home/logo.webp`}
             alt="PATA Logo"
             className="size-[64px] object-cover md:size-[82px]"
           />
