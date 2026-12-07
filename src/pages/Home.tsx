@@ -74,30 +74,38 @@ function PillButton({
   );
 }
 
-const programs = [
+/** Logo box positions are relative to the 295×360 card, from the Figma "PATA WEBSITE Home Page" frame. */
+const programs: {
+  title: string;
+  logo: string;
+  box: { left: number; top: number; width: number; height: number };
+  crop?: boolean;
+  desc: string;
+}[] = [
   {
-    title: 'Paatasala',
-    logo: 'paatasala.png',
-    logoLeft: 41,
-    desc: 'Teaching the richness of Telugu Language & Culture to the Next Generation of Telugu-Americans.',
+    title: 'Cultural',
+    logo: 'program-cultural.png',
+    box: { left: 41, top: 59, width: 210, height: 70 },
+    desc: 'Promoting Telugu culture, traditions, language, arts & heritage through meaningful cultural activities.',
   },
   {
-    title: 'Kalasala',
-    logo: 'kalasala.png',
-    logoLeft: 41,
-    desc: 'Classical dance, music, and performing arts programs nurturing Telugu cultural heritage.',
+    title: 'Health',
+    logo: 'program-health.png',
+    box: { left: 41, top: 59, width: 210, height: 70 },
+    desc: 'Supporting healthier Communities through Awareness Programs, Health Initiatives',
   },
   {
-    title: 'Community Services',
-    logo: 'community.png',
-    logoLeft: 64,
-    desc: 'Emergency assistance, immigration guidance, and welfare services for the Telugu community.',
+    title: 'Immigration',
+    logo: 'program-immigration.png',
+    box: { left: 64, top: 57, width: 163, height: 75 },
+    crop: true,
+    desc: 'Providing guidance & support to individuals Navigating Immigration Related challenges',
   },
   {
-    title: 'Matrimonial',
-    logo: 'matrimonial.png',
-    logoLeft: 33,
-    desc: 'Dedicated matrimonial services helping Telugu families find  compatible life partners.',
+    title: 'Student Assist',
+    logo: 'program-student-assist.png',
+    box: { left: 75, top: 42, width: 138, height: 92 },
+    desc: 'Supporting students with guidance, Financial assistance & Logistical help during challenging times.',
   },
 ];
 
@@ -366,11 +374,8 @@ export default function Home({ onNavigate }: HomeProps) {
                 <div className="absolute left-[10px] top-[10px] h-[340px] w-[275px] overflow-hidden">
                   <Grunge className="opacity-[0.13]" />
                 </div>
-                {p.logo === 'community.png' ? (
-                  <div
-                    className="absolute top-[57px] h-[75px] w-[163px] overflow-hidden"
-                    style={{ left: p.logoLeft }}
-                  >
+                {p.crop ? (
+                  <div className="absolute overflow-hidden" style={p.box}>
                     <img
                       {...lazy}
                       src={img(p.logo)}
@@ -383,8 +388,8 @@ export default function Home({ onNavigate }: HomeProps) {
                     {...lazy}
                     src={img(p.logo)}
                     alt={p.title}
-                    className="absolute top-[59px] h-[70px] w-[210px] max-w-none object-cover"
-                    style={{ left: p.logoLeft }}
+                    className="absolute max-w-none object-cover"
+                    style={p.box}
                   />
                 )}
                 <p className="absolute left-1/2 top-[207px] w-[246px] -translate-x-1/2 -translate-y-1/2 text-center font-jakarta text-[18px] leading-[27.9px] text-[#f5f5f7]">
