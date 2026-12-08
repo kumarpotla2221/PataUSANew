@@ -63,7 +63,7 @@ export default function Footer({ onNavigate }: FooterProps) {
           className="pointer-events-none absolute bottom-[-149px] left-1/2 w-[1700px] max-w-none -translate-x-1/2"
         />
 
-        <div className="relative mx-auto grid max-w-[1440px] gap-10 px-6 pt-[45px] md:grid-cols-2 lg:grid-cols-[421px_248px_272px_1fr] lg:gap-0 lg:pl-[102px] lg:pr-[100px]">
+        <div className="relative mx-auto grid max-w-[1440px] gap-10 px-6 pt-[45px] md:grid-cols-2 lg:grid-cols-[421px_248px_272px_1fr] lg:gap-0 lg:pl-[50px] lg:pr-[50px]">
           <button onClick={() => handleNav('home')} className="flex items-start gap-3 self-start text-left">
             <img src={asset('logo.webp')} loading="lazy" decoding="async" alt="PATA Logo" className="size-[82px] object-cover" />
             <span className="pt-[22px] font-telugu font-black uppercase text-[#b05b08] text-[20.45px] leading-[1.08]">

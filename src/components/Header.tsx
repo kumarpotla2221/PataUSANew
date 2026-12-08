@@ -49,12 +49,12 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
           scrolled ? 'opacity-0' : 'opacity-15'
         }`}
       />
-      <div className="relative mx-auto flex h-[108px] max-w-[1440px] items-center justify-between px-4 lg:pl-[113px] lg:pr-[105px]">
+      <div className="relative mx-auto flex h-[90px] max-w-[1440px] items-center justify-between px-4 lg:pl-[50px] lg:pr-[50px]">
         <button onClick={() => handleNav('home')} className="flex shrink-0 items-center gap-3">
           <img
             src={`${import.meta.env.BASE_URL}images/home/logo.webp`}
             alt="PATA Logo"
-            className="size-[64px] object-cover md:size-[82px]"
+            className="size-[50px] object-cover md:size-[82px]"
           />
           <span className="text-left font-telugu font-black uppercase text-pata-orange text-[15px] leading-[1.08] md:text-[20.45px]">
             Progressive American
@@ -68,7 +68,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             <button
               key={link.page}
               onClick={() => handleNav(link.page)}
-              className={`font-telugu font-semibold text-[22px] leading-[0.96] transition-colors ${
+              className={`font-telugu font-semibold text-[18px] leading-[0.96] transition-colors ${
                 currentPage === link.page ? 'text-pata-orange' : 'text-black hover:text-pata-orange'
               }`}
             >
