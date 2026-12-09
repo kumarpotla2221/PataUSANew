@@ -5,7 +5,7 @@ export default {
     extend: {
       fontFamily: {
         fraunces: ['Fraunces', 'Noto Sans Telugu', 'serif'],
-        jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
+        jakarta: ['"neuzeit-grotesk"', 'sans-serif'],
         dmsans: ['"DM Sans"', 'sans-serif'],
         telugu: ['"Noto Sans Telugu"', '"Noto Sans"', 'sans-serif'],
       },

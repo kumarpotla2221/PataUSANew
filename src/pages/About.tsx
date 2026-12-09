@@ -1,52 +1,107 @@
-import { Users, Target, Eye, Award, ChevronRight } from 'lucide-react';
-
 interface AboutProps {
   onNavigate: (page: string) => void;
 }
 
-const leadership = [
+const BASE = import.meta.env.BASE_URL;
+const homeImg = (name: string) => `${BASE}images/home/${name}`;
+const aboutImg = (name: string) => `${BASE}images/about/${name}`;
+
+/** For images below the fold: let the browser defer them until they're near the viewport. */
+const lazy = { loading: 'lazy', decoding: 'async' } as const;
+
+type CardTone = 'orange' | 'white';
+
+/**
+ * Listed in reading order. On desktop they lay out in two columns: odd entries on the left,
+ * even entries on the right (pushed 60px down to create the staggered look from the design).
+ */
+const services: { title: string; tone: CardTone; desc: string }[] = [
   {
-    name: 'James Watt Kommu',
-    title: 'President',
-    image: `${import.meta.env.BASE_URL}images/DSC02172.jpg`,
+    title: 'Accident & Bereavement Support',
+    tone: 'orange',
+    desc: 'When an accident or loss affects a family, clear information and compassionate community connections can make a difference. This service area focuses on helping families identify relevant resources, understand practical next steps, and connect with appropriate local support during a difficult time.',
   },
   {
-    name: 'Srilatha Reddy',
-    title: 'Vice President',
-    image: 'https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=400',
+    title: 'Doctor Connection',
+    tone: 'white',
+    desc: 'Health questions can feel easier to approach with reliable information and the right professional connection. This initiative focuses on doctor-led awareness sessions, preparing questions for appointments, and helping community members explore qualified sources for medical guidance and second opinions.',
   },
   {
-    name: 'Suresh Naidoo',
-    title: 'General Secretary',
-    image: 'https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=400',
+    title: 'Career Guidance',
+    tone: 'white',
+    desc: 'Career growth begins with direction, preparation, and people who understand the journey. PATA’s career focus encourages mentor connections, resume and interview workshops, skill-sharing, and professional networking for students, job seekers, and members considering their next opportunity.',
   },
   {
-    name: 'Padmaja Rao',
-    title: 'Treasurer',
-    image: 'https://images.pexels.com/photos/3796217/pexels-photo-3796217.jpeg?auto=compress&cs=tinysrgb&w=400',
+    title: 'Community Development',
+    tone: 'orange',
+    desc: 'Strong communities grow through everyday participation. This focus brings families, professionals, entrepreneurs, and local leaders into conversation around shared needs. Community gatherings, collaborative projects, and knowledge-sharing can turn individual ideas into meaningful opportunities for connection and collective progress.',
   },
   {
-    name: 'Venkat Sharma',
-    title: 'Cultural Secretary',
-    image: 'https://images.pexels.com/photos/1222271/pexels-photo-1222271.jpeg?auto=compress&cs=tinysrgb&w=400',
+    title: 'Family Safety & Support',
+    tone: 'orange',
+    desc: 'Every person deserves dignity, safety, and a supportive environment. This area centers on domestic-violence awareness, respectful family conversations, and information about qualified local support organizations. The aim is to help people recognize available resources and take an informed next step toward appropriate assistance.',
   },
   {
-    name: 'Anitha Varma',
-    title: 'Youth Coordinator',
-    image: 'https://images.pexels.com/photos/3776932/pexels-photo-3776932.jpeg?auto=compress&cs=tinysrgb&w=400',
+    title: 'Education & Telugu Schools',
+    tone: 'white',
+    desc: 'Learning connects our children to both their heritage and their future. PATA encourages Telugu-language learning, reading, cultural knowledge, and educational enrichment. This focus includes opportunities to connect families with educators, share learning resources, and explore school and scholarship information together.',
+  },
+  {
+    title: 'Immigration Assistance',
+    tone: 'white',
+    desc: "Immigration processes can raise unfamiliar questions for students, workers, and families. This focus encourages awareness sessions, trusted educational resources, and connections to qualified immigration professionals. It offers a place to begin gathering information and preparing questions specific to each person's circumstances.",
+  },
+  {
+    title: 'Medical Assistance',
+    tone: 'orange',
+    desc: 'Understanding healthcare options is especially important when someone is new to the country, visiting family, or unsure about coverage. This area focuses on healthcare navigation, insurance awareness, and information about community resources so members can discuss their needs with suitable providers.',
+  },
+  {
+    title: 'Parent & Family Connections',
+    tone: 'orange',
+    desc: "Living far from family can bring uncertainty for parents and loved ones. PATA encourages stronger parent-child connections through community introductions, shared experiences, and conversations about wellbeing. The goal is to create a reassuring sense of belonging while respecting each family's independence and privacy.",
+  },
+  {
+    title: 'Student Insurance Awareness',
+    tone: 'white',
+    desc: 'Insurance decisions are an important part of student life. This focus helps students identify the questions to ask about university requirements, plan benefits, exclusions, and access to care. Information sessions and trusted resources can support informed comparisons before students choose a suitable policy.',
   },
 ];
 
-const milestones = [
-  { year: '2009', event: 'PATA Founded in Houston, TX by Telugu professionals and families.' },
-  { year: '2011', event: 'First Annual Telugu Cultural Festival with 500+ attendees.' },
-  { year: '2013', event: 'Paatasala Telugu School launched with 50 students.' },
-  { year: '2015', event: 'PATA Foundation established for charitable activities.' },
-  { year: '2017', event: 'Expanded to chapters across 5 major US cities.' },
-  { year: '2019', event: 'PATA celebrated 10th anniversary with grand convention.' },
-  { year: '2022', event: 'Launched digital Kalasala with 200+ enrolled students.' },
-  { year: '2024', event: '5,000+ members milestone and national recognition.' },
-];
+const cardStyle: Record<CardTone, { bg: string; title: string }> = {
+  orange: { bg: aboutImg('card-orange.svg'), title: 'text-pata-maroon' },
+  white: { bg: aboutImg('card-white.svg'), title: 'text-[#132b5b]' },
+};
+
+/** Subtle paper-grain overlay used on every section of the design. */
+function Grunge() {
+  return (
+    <img
+      src={homeImg('grunge-texture.webp')}
+      alt=""
+      aria-hidden
+      {...lazy}
+      className="pointer-events-none absolute inset-0 h-full w-full max-w-none object-cover opacity-15"
+    />
+  );
+}
+
+function ServiceCard({ title, tone, desc }: (typeof services)[number]) {
+  const s = cardStyle[tone];
+  return (
+    <article
+      className="relative rounded-[19px] px-[28px] pb-[24px] pt-[33px] transition-shadow duration-300 hover:shadow-[0_12px_28px_-12px_rgba(115,54,0,0.45)] lg:h-[223px] lg:w-[586px] lg:pb-0 lg:even:translate-y-[60px]"
+      style={{ backgroundImage: `url("${s.bg}")`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}
+    >
+      <h3
+        className={`font-fraunces wonk font-bold text-[22px] leading-[1.22] md:text-[28px] ${s.title}`}
+      >
+        {title}
+      </h3>
+      <p className="mt-[9px] pl-[1px] font-jakarta text-[16px] leading-[1.25] text-pata-slate lg:w-[536px]">{desc}</p>
+    </article>
+  );
+}
 
 export default function About({ onNavigate }: AboutProps) {
   const nav = (page: string) => {
@@ -55,257 +110,105 @@ export default function About({ onNavigate }: AboutProps) {
   };
 
   return (
-    <div>
-      {/* Page header */}
-      <div className="bg-gradient-to-r from-[#0D1F4E] to-[#1B3A8A] text-white py-20">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center gap-2 text-orange-400 text-sm mb-3">
-            <button onClick={() => nav('home')} className="hover:underline">Home</button>
-            <ChevronRight size={14} />
-            <span>About PATA</span>
+    <div className="bg-pata-ivory">
+      {/* ───────────── What We Do ───────────── */}
+      <section className="relative overflow-hidden">
+        <Grunge />
+        <div className="relative mx-auto max-w-[1240px] px-4 pb-[55px] pt-[27px] xl:px-0">
+          <img
+            src={aboutImg(encodeURIComponent('about banner.webp'))}
+            alt="PATA members and performers on stage at a cultural program"
+            fetchPriority="high"
+            className="h-[260px] w-full object-cover object-[center_65%] md:h-[489px]"
+          />
+          <div className="mt-[13px] flex flex-col gap-3 lg:flex-row lg:gap-0">
+            <h1 className="shrink-0 pl-[2px] font-fraunces wonk font-semibold text-[40px] leading-[63px] tracking-[0.12px] text-pata-maroon md:text-[54px] lg:w-[382px]">
+              What We Do
+            </h1>
+            <p className="font-jakarta text-[18px] leading-[27.9px] tracking-[0.12px] text-pata-slate lg:mt-[7px] lg:w-[858px]">
+              Preserving our heritage. Supporting our people. Creating opportunities to grow together. Explore PATA’s
+              cultural programs and community service priorities for Telugu families, students
+            </p>
           </div>
-          <h1 className="text-5xl font-extrabold mb-3">About PATA</h1>
-          <div className="w-16 h-1 bg-[#E8760A]" />
         </div>
-      </div>
+      </section>
 
-      {/* Mission & Vision */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
-          <div>
-            <span className="text-[#E8760A] text-sm font-bold uppercase tracking-widest">Our Story</span>
-            <h2 className="text-4xl font-extrabold text-[#1B3A8A] mt-2 mb-5">Who We Are</h2>
-            <div className="w-16 h-1 bg-[#E8760A] mb-6" />
-            <p className="text-gray-600 leading-relaxed mb-4">
-              The Progressive American Telugu Association (PATA) was founded in 2009 by a group of dedicated Telugu professionals and families living in the United States. Driven by a shared vision to preserve Telugu culture, support one another, and contribute to American society, PATA has grown from a small community group to a thriving national organization.
+      <div className="pata-band" aria-hidden />
+
+      {/* ───────────── Community Services ───────────── */}
+      <section className="relative overflow-hidden">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.08]"
+          aria-hidden
+          style={{
+            backgroundImage: `url("${homeImg('doodle-pattern.webp')}")`,
+            backgroundSize: '524px 362px',
+            backgroundRepeat: 'repeat',
+          }}
+        />
+        <Grunge />
+
+        <div className="relative mx-auto max-w-[1240px] px-4 pb-[172px] pt-[63px] xl:px-0">
+          <header className="text-center">
+            <p className="font-fraunces wonk font-bold text-[18px] leading-[22px] text-pata-orange">
+              SERVING OUR COMMUNITY
             </p>
-            <p className="text-gray-600 leading-relaxed mb-4">
-              Today, PATA unites over 5,000 members across the United States. We celebrate the richness of Telugu language, literature, arts, and traditions while embracing American values of freedom, diversity, and progress.
+            <h2 className="mt-[4px] font-fraunces wonk font-bold text-[36px] leading-[56px] text-[#132b5b] md:text-[46px]">
+              Community Services
+            </h2>
+            <p className="font-fraunces wonk font-bold text-[22px] leading-[34px] text-pata-brown md:text-[28px]">
+              Practical support. Meaningful connections.
             </p>
-            <p className="text-gray-600 leading-relaxed">
-              PATA is proudly non-partisan, non-profit, and non-religious — open to all Telugu-speaking people and their families regardless of political affiliation, religion, caste, or region.
+            <p className="mx-auto mt-[9px] max-w-[670px] font-jakarta text-[17px] leading-[1.26] text-pata-slate">
+              PATA’s service priorities reflect the moments when community matters most: finding guidance, building
+              confidence, supporting families, and making it easier to help one another. Contact us to discuss current
+              initiatives and ways to participate.
             </p>
+          </header>
+
+          <div className="mt-[47px] grid gap-[24px] lg:mt-[67px] lg:grid-cols-[586px_586px] lg:justify-between lg:gap-x-0 lg:gap-y-[62px]">
+            {services.map((s) => (
+              <ServiceCard key={s.title} {...s} />
+            ))}
           </div>
-          <div className="relative">
+
+          {/* Get involved */}
+          <div className="relative mt-[80px] overflow-hidden rounded-[31px] lg:mt-[228px] lg:h-[394px]">
             <img
-              src={`${import.meta.env.BASE_URL}images/CulturalImage2-DnRRJzhN.jpeg`}
-              alt="PATA Annual Convention"
-              className="rounded-2xl shadow-2xl w-full h-80 object-cover object-top"
+              {...lazy}
+              src={aboutImg('get-involved.jpg')}
+              alt=""
+              aria-hidden
+              className="absolute inset-0 h-full w-full max-w-none object-cover object-left"
             />
-            <div className="absolute -bottom-5 -right-5 bg-[#E8760A] text-white rounded-xl p-5 shadow-xl">
-              <div className="text-3xl font-extrabold">2009</div>
-              <div className="text-sm font-semibold">Est. Year</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* PATA Photo Gallery */}
-      <section className="bg-white py-16">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-10">
-            <span className="text-[#E8760A] text-sm font-bold uppercase tracking-widest">Gallery</span>
-            <h2 className="text-3xl font-extrabold text-[#1B3A8A] mt-2">PATA Events in Pictures</h2>
-            <div className="w-16 h-1 bg-[#E8760A] mx-auto mt-4" />
-          </div>
-          <div className="grid md:grid-cols-3 gap-5">
-            {[
-              { src: `${import.meta.env.BASE_URL}images/CulturalImage1-CMEiyyEM.jpeg`, caption: 'PATA Award Ceremony', sub: 'Honoring community excellence' },
-              { src: `${import.meta.env.BASE_URL}images/CulturalImage2-DnRRJzhN.jpeg`, caption: 'PATA Annual Convention', sub: 'Celebrating culture on stage' },
-              { src: `${import.meta.env.BASE_URL}images/CulturalImage3-D96AVJoU.jpeg`, caption: 'PATA Cultural Program', sub: 'Voices of the Telugu community' },
-            ].map((item) => (
-              <div key={item.src} className="group relative overflow-hidden rounded-2xl shadow-lg">
-                <img
-                  src={item.src}
-                  alt={item.caption}
-                  className="w-full h-60 object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0D1F4E]/75 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <p className="text-white font-bold text-sm">{item.caption}</p>
-                  <p className="text-blue-200 text-xs mt-0.5">{item.sub}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* President's Message */}
-      <section className="bg-[#1B3A8A] py-20">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <span className="text-orange-400 text-sm font-bold uppercase tracking-widest">From the Desk of</span>
-            <h2 className="text-4xl font-extrabold text-white mt-2">President's Message</h2>
-            <div className="w-16 h-1 bg-[#E8760A] mx-auto mt-4" />
-          </div>
-          <div className="flex flex-col md:flex-row gap-10 items-start">
-            {/* Photo + name */}
-            <div className="md:w-64 shrink-0 flex flex-col items-center">
-              <div className="relative">
-                <div className="absolute inset-0 rounded-2xl bg-[#E8760A] blur-2xl opacity-30 scale-110" />
-                <img
-                  src={`${import.meta.env.BASE_URL}images/DSC02172.jpg`}
-                  alt="James Watt Kommu"
-                  className="relative rounded-2xl shadow-2xl w-56 h-72 object-cover object-top border-4 border-orange-400/40"
-                />
-              </div>
-              <div className="mt-5 text-center bg-white/10 rounded-xl px-5 py-4 w-full">
-                <div className="text-white font-extrabold text-lg leading-tight">James Watt Kommu</div>
-                <div className="text-orange-400 font-semibold text-sm mt-1">President</div>
-                <div className="text-blue-300 text-xs mt-0.5">Progressive American Telugu Association</div>
-              </div>
-            </div>
-
-            {/* Message */}
-            <div className="flex-1 bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/15 shadow-xl relative">
-              <span className="absolute -top-5 left-8 text-[#E8760A] text-9xl font-serif opacity-30 leading-none select-none">"</span>
-              <div className="relative z-10 text-blue-100 space-y-4 leading-relaxed text-[15px]">
-                <p>Dear PATA Family and Friends,</p>
-                <p>
-                  It is my great honor and privilege to serve as the President of the Progressive American Telugu Association. Our organization stands as a beacon of Telugu culture, unity, and progress in the United States — and that is only possible because of the dedication and passion of every one of you.
-                </p>
-                <p>
-                  Since our founding, PATA has grown from a small community gathering into a thriving association that celebrates our rich Telugu heritage, supports our youth through education, and gives back through meaningful charitable work. We bridge two great nations — India and America — while carrying the values of our ancestors into the future.
-                </p>
-                <p>
-                  Our programs — Paatasala, Kalasala, community services, and the PATA Foundation — reflect our commitment to holistic community development. We are proud of every scholar we have supported, every child who has learned to read and write Telugu, every family we have helped in their time of need.
-                </p>
-                <p>
-                  I invite every Telugu family in America to join PATA, participate in our events, volunteer your skills, and help us write the next inspiring chapter of our community's story. Together, we are stronger, prouder, and unstoppable.
-                </p>
-                <p className="font-bold text-white text-base">Jai Telugu! Jai PATA!</p>
-              </div>
-              <div className="mt-6 pt-5 border-t border-white/20 flex items-center gap-3">
-                <div className="w-10 h-0.5 bg-[#E8760A]" />
-                <span className="text-orange-400 font-bold">James Watt Kommu</span>
-                <span className="text-blue-300 text-sm">President, PATA</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Mission, Vision, Values */}
-      <section className="bg-gray-50 py-20">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-14">
-            <span className="text-[#E8760A] text-sm font-bold uppercase tracking-widest">What Drives Us</span>
-            <h2 className="text-4xl font-extrabold text-[#1B3A8A] mt-2">Mission, Vision & Values</h2>
-            <div className="w-16 h-1 bg-[#E8760A] mx-auto mt-4" />
-          </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: Target,
-                title: 'Our Mission',
-                color: 'text-orange-500',
-                bg: 'bg-orange-50',
-                border: 'border-orange-200',
-                desc: 'To unite, serve, and empower the Telugu community in America through cultural preservation, education, charitable activities, and community engagement.',
-              },
-              {
-                icon: Eye,
-                title: 'Our Vision',
-                color: 'text-blue-600',
-                bg: 'bg-blue-50',
-                border: 'border-blue-200',
-                desc: 'A thriving Telugu-American community that is proud of its heritage, engaged in civic life, and recognized as a model diaspora organization in the United States.',
-              },
-              {
-                icon: Award,
-                title: 'Our Values',
-                color: 'text-green-600',
-                bg: 'bg-green-50',
-                border: 'border-green-200',
-                desc: 'Unity, Cultural Pride, Service, Integrity, Inclusivity, Innovation, and Respect for all. We believe in the power of community and the beauty of diversity.',
-              },
-            ].map((item) => (
-              <div key={item.title} className={`rounded-2xl border ${item.border} ${item.bg} p-8 hover:shadow-xl transition-all`}>
-                <div className={`${item.bg} rounded-full p-4 w-fit mb-5`}>
-                  <item.icon size={28} className={item.color} />
-                </div>
-                <h3 className="text-xl font-bold text-[#1B3A8A] mb-3">{item.title}</h3>
-                <p className="text-gray-600 leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* History timeline */}
-      <section className="bg-white py-20">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="text-center mb-14">
-            <span className="text-[#E8760A] text-sm font-bold uppercase tracking-widest">Journey</span>
-            <h2 className="text-4xl font-extrabold text-[#1B3A8A] mt-2">Our History</h2>
-            <div className="w-16 h-1 bg-[#E8760A] mx-auto mt-4" />
-          </div>
-          <div className="relative">
-            <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-0.5 bg-orange-200" />
-            <div className="space-y-8">
-              {milestones.map((m, i) => (
-                <div
-                  key={m.year}
-                  className={`flex items-start gap-8 ${i % 2 === 0 ? 'flex-row' : 'flex-row-reverse'}`}
+            <div className="relative px-[24px] pb-[32px] pt-[40px] lg:pl-[31px] lg:pt-[84px]">
+              <p className="font-fraunces wonk font-bold text-[12.8px] leading-[18.6px] tracking-[0.12px] text-[#132b5b]">
+                GET INVOLVED
+              </p>
+              <h2 className="font-fraunces wonk font-semibold text-[32px] leading-[40px] tracking-[0.12px] text-pata-maroon md:text-[41.88px] md:leading-[51.2px]">
+                Be part of the difference.
+              </h2>
+              <p className="mt-[3px] max-w-[555px] font-jakarta text-[18px] leading-[27.9px] tracking-[0.12px] text-pata-slate">
+                Whether you want to share your expertise, support a program, or meet people who care about the same
+                causes, there is a place for you in the PATA community. Start a conversation and help shape what we do
+                next.
+              </p>
+              <div className="mt-[14px] flex flex-wrap gap-[16px] md:gap-[35px]">
+                <button
+                  onClick={() => nav('membership')}
+                  className="rounded-[36px] border-2 border-pata-orange bg-pata-orange px-[23px] py-[13px] font-dmsans font-semibold text-[18px] leading-[23.3px] tracking-[0.12px] text-white transition-colors hover:border-pata-rust hover:bg-pata-rust md:text-[22px]"
                 >
-                  <div className={`flex-1 ${i % 2 === 0 ? 'text-right' : 'text-left'}`}>
-                    <div className={`inline-block bg-white border-2 border-[#E8760A] rounded-xl p-5 shadow-md hover:shadow-xl transition-shadow`}>
-                      <div className="text-[#E8760A] font-extrabold text-lg mb-1">{m.year}</div>
-                      <p className="text-gray-600 text-sm">{m.event}</p>
-                    </div>
-                  </div>
-                  <div className="relative z-10 shrink-0 w-5 h-5 bg-[#E8760A] rounded-full border-4 border-white shadow-md mt-4" />
-                  <div className="flex-1" />
-                </div>
-              ))}
+                  Volunteer with PATA
+                </button>
+                <button
+                  onClick={() => nav('contact')}
+                  className="rounded-[36px] border-2 border-pata-orange px-[23px] py-[13px] font-dmsans font-semibold text-[18px] leading-[23.3px] tracking-[0.12px] text-pata-orange transition-colors hover:bg-pata-orange hover:text-white md:text-[22px]"
+                >
+                  Contact PATA
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Leadership */}
-      <section className="bg-gray-50 py-20">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-14">
-            <span className="text-[#E8760A] text-sm font-bold uppercase tracking-widest">Team</span>
-            <h2 className="text-4xl font-extrabold text-[#1B3A8A] mt-2">Our Leadership</h2>
-            <div className="w-16 h-1 bg-[#E8760A] mx-auto mt-4" />
-            <p className="text-gray-500 mt-4 max-w-xl mx-auto">
-              Dedicated volunteers and professionals leading PATA towards its vision.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {leadership.map((l) => (
-              <div key={l.name} className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all group hover:-translate-y-1">
-                <div className="h-56 overflow-hidden">
-                  <img
-                    src={l.image}
-                    alt={l.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-5 text-center border-t-4 border-[#E8760A]">
-                  <h3 className="font-bold text-[#1B3A8A] text-lg">{l.name}</h3>
-                  <p className="text-[#E8760A] text-sm font-semibold">{l.title}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="bg-[#1B3A8A] py-16 text-white text-center">
-        <div className="max-w-2xl mx-auto px-4">
-          <h2 className="text-4xl font-extrabold mb-4">Be Part of Our Story</h2>
-          <p className="text-blue-200 mb-8">Join PATA and help us write the next chapter of the Telugu-American story.</p>
-          <button
-            onClick={() => nav('membership')}
-            className="bg-[#E8760A] hover:bg-orange-500 text-white font-bold px-10 py-4 rounded-lg transition-all inline-flex items-center gap-2"
-          >
-            Become a Member <ChevronRight size={20} />
-          </button>
         </div>
       </section>
     </div>
