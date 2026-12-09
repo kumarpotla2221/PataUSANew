@@ -104,7 +104,7 @@ export default function Footer({ onNavigate }: FooterProps) {
             <div className="flex flex-col gap-[9.3px]">
               <div className="flex items-start gap-[4.65px]">
                 <img src={asset('icon-location.svg')} alt="" aria-hidden className="shrink-0" />
-                <span className={linkClass}>1234 Telugu Way, Houston, TX 77001</span>
+                <span className={linkClass}>Provo, Utah</span>
               </div>
               <a href="tel:+18555555555" className="flex items-center gap-[4.65px]">
                 <img src={asset('icon-phone.svg')} alt="" aria-hidden className="shrink-0" />
