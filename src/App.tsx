@@ -3,13 +3,12 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import About from './pages/About';
+import AboutUs from './pages/AboutUs';
 import Events from './pages/Events';
 import Programs from './pages/Programs';
-import Foundation from './pages/Foundation';
-import Membership from './pages/Membership';
 import Contact from './pages/Contact';
 
-type Page = 'home' | 'about' | 'events' | 'programs' | 'foundation' | 'membership' | 'contact';
+type Page = 'home' | 'aboutus' | 'about' | 'events' | 'programs' | 'contact';
 
 /** Width of the Figma frame the desktop layout is built at. */
 const DESIGN_WIDTH = 1440;
@@ -44,11 +43,10 @@ export default function App() {
 
   const renderPage = () => {
     switch (currentPage) {
+      case 'aboutus': return <AboutUs onNavigate={navigate} />;
       case 'about': return <About onNavigate={navigate} />;
       case 'events': return <Events onNavigate={navigate} />;
       case 'programs': return <Programs onNavigate={navigate} />;
-      case 'foundation': return <Foundation onNavigate={navigate} />;
-      case 'membership': return <Membership onNavigate={navigate} />;
       case 'contact': return <Contact onNavigate={navigate} />;
       default: return <Home onNavigate={navigate} />;
     }

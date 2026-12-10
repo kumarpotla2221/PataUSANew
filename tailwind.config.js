@@ -7,7 +7,8 @@ export default {
         fraunces: ['Fraunces', 'Noto Sans Telugu', 'serif'],
         jakarta: ['"neuzeit-grotesk"', 'sans-serif'],
         dmsans: ['"DM Sans"', 'sans-serif'],
-        telugu: ['"Noto Sans Telugu"', '"Noto Sans"', 'sans-serif'],
+        grotesk: ['"Space Grotesk"', 'sans-serif'],
+        telugu:['"Noto Sans Telugu"', '"Noto Sans"', 'sans-serif'],
       },
       colors: {
         pata: {

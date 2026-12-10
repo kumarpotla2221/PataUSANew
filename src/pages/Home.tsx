@@ -173,13 +173,13 @@ export default function Home({ onNavigate }: HomeProps) {
           </p>
           <div className="mt-2 flex flex-wrap justify-center gap-[22px]">
             <button
-              onClick={() => nav('about')}
+              onClick={() => nav('aboutus')}
               className="w-[223px] rounded-[36px] bg-pata-orange px-[19px] py-[15px] font-dmsans font-semibold text-[22px] leading-[23.3px] tracking-[0.12px] text-[#eae9ce] transition-colors hover:bg-[#a95d12]"
             >
               Discover <span className="font-bold">PATA</span>
             </button>
             <button
-              onClick={() => nav('membership')}
+              onClick={() => nav('contact')}
               className="w-[223px] rounded-[36px] border-2 border-pata-orange px-[19px] py-[15px] font-jakarta font-semibold text-[22px] leading-[23.3px] tracking-[0.12px] text-pata-orange transition-colors hover:bg-pata-orange hover:text-white"
             >
               Join Us Today
@@ -527,7 +527,7 @@ export default function Home({ onNavigate }: HomeProps) {
                 India.
               </p>
             </div>
-            <PillButton onClick={() => nav('foundation')} className="mb-[7px] mr-[2px]">
+            <PillButton onClick={() => nav('contact')} className="mb-[7px] mr-[2px]">
               Support Our Mission
             </PillButton>
           </div>
@@ -585,7 +585,7 @@ export default function Home({ onNavigate }: HomeProps) {
                 Together we celebrate, serve, and succeed.
               </p>
               <div className="mt-[18px] flex flex-wrap items-start justify-center gap-[19px]">
-                <PillButton onClick={() => nav('membership')}>Become a Member</PillButton>
+                <PillButton onClick={() => nav('contact')}>Become a Member</PillButton>
                 <PillButton onClick={() => nav('contact')} variant="outline-light">
                   Get in Touch
                 </PillButton>

@@ -1,42 +1,56 @@
 import { useState } from 'react';
-import { MapPin, Mail, Phone, Clock, Send, Check, Facebook, Twitter, Youtube, Instagram, ChevronRight } from 'lucide-react';
 
 interface ContactProps {
   onNavigate: (page: string) => void;
 }
 
-const faqs = [
+const BASE = import.meta.env.BASE_URL;
+const homeImg = (name: string) => `${BASE}images/home/${name}`;
+const contactImg = (name: string) => `${BASE}images/contact/${name}`;
+
+/** Info tiles beside the form. Icons are alpha masks filled with the tile's accent colour. */
+const infoCards = [
   {
-    q: 'How do I become a PATA member?',
-    a: 'Click the "Join PATA" button and fill out the membership application. We offer Individual ($50/yr), Family ($100/yr), and Life Member ($500) plans.',
+    title: 'Our Address',
+    icon: 'icon-address.png',
+    lines: ['Provo, Utah'],
+    bg: 'bg-[#753802]',
+    accent: '#f3b663',
+    text: 'text-white',
   },
   {
-    q: 'Where are PATA events held?',
-    a: 'PATA hosts events across Texas (Houston, Dallas, Austin, San Antonio) and increasingly across other US states. Check our Events page for venue details.',
+    title: 'Email',
+    icon: 'icon-email.png',
+    lines: ['info@patausa.org', 'membership@patausa.org'],
+    href: (l: string) => `mailto:${l}`,
+    bg: 'bg-[#f6be72]',
+    accent: '#733600',
+    text: 'text-[#302d2d]',
   },
   {
-    q: 'How can I enroll my child in Paatasala?',
-    a: 'Contact us via the form or email paatasala@patausa.org. Classes are held on weekends and online options are also available.',
-  },
-  {
-    q: 'Is PATA Foundation donation tax-deductible?',
-    a: 'Yes! PATA Foundation is a 501(c)(3) registered non-profit organization. All donations are fully tax-deductible.',
-  },
-  {
-    q: 'How can I volunteer with PATA?',
-    a: 'We welcome volunteers for events, teaching, administration, and community services. Reach out via the contact form and mention your interest.',
+    title: 'Phone',
+    icon: 'icon-phone.png',
+    lines: ['+1 (855) PATA-USA'],
+    href: () => 'tel:+18557282872',
+    bg: 'bg-[#4d4539]',
+    accent: '#ffd395',
+    text: 'text-white',
   },
 ];
 
-export default function Contact({ onNavigate }: ContactProps) {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
-  const [submitted, setSubmitted] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+const fieldCls =
+  'w-full rounded-[7px] bg-[#ebe7d3] px-[18px] font-jakarta text-[18px] text-pata-slate placeholder:text-[#737375] outline-none transition-shadow focus:ring-2 focus:ring-pata-orange';
+const labelCls = 'mb-[3px] block font-grotesk font-bold text-[20px] leading-[1.28] text-[#132b5b]';
 
-  const nav = (page: string) => {
-    onNavigate(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+type Form = { name: string; email: string; phone: string; subject: string; message: string; consent: boolean };
+const emptyForm: Form = { name: '', email: '', phone: '', subject: '', message: '', consent: false };
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- App passes onNavigate to every page
+export default function Contact(_props: ContactProps) {
+  const [form, setForm] = useState<Form>(emptyForm);
+  const [submitted, setSubmitted] = useState(false);
+
+  const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,246 +58,187 @@ export default function Contact({ onNavigate }: ContactProps) {
   };
 
   return (
-    <div>
-      {/* Page header */}
-      <div className="bg-gradient-to-r from-[#0D1F4E] to-[#1B3A8A] text-white py-20">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center gap-2 text-orange-400 text-sm mb-3">
-            <button onClick={() => nav('home')} className="hover:underline">Home</button>
-            <ChevronRight size={14} />
-            <span>Contact</span>
-          </div>
-          <h1 className="text-5xl font-extrabold mb-3">Contact Us</h1>
-          <div className="w-16 h-1 bg-[#E8760A]" />
-          <p className="text-blue-200 mt-4 max-w-xl">
-            We'd love to hear from you. Reach out for membership, events, programs, or general inquiries.
-          </p>
-        </div>
-      </div>
+    <section className="relative overflow-hidden bg-[#f6f1d9]">
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.08]"
+        aria-hidden
+        style={{
+          backgroundImage: `url("${homeImg('doodle-pattern.webp')}")`,
+          backgroundSize: '520px 370px',
+          backgroundRepeat: 'repeat',
+        }}
+      />
+      <img
+        src={homeImg('grunge-texture.webp')}
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full max-w-none object-cover opacity-15"
+      />
 
-      {/* Contact cards */}
-      <section className="bg-gray-50 py-14">
-        <div className="max-w-7xl mx-auto px-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {[
-            {
-              icon: MapPin,
-              title: 'Our Address',
-              lines: ['1234 Telugu Way', 'Houston, TX 77001'],
-              color: 'text-orange-500',
-              bg: 'bg-orange-50',
-            },
-            {
-              icon: Phone,
-              title: 'Phone',
-              lines: ['+1 (855) PATA-USA', '+1 (713) 000-0000'],
-              color: 'text-blue-600',
-              bg: 'bg-blue-50',
-            },
-            {
-              icon: Mail,
-              title: 'Email',
-              lines: ['info@patausa.org', 'membership@patausa.org'],
-              color: 'text-green-600',
-              bg: 'bg-green-50',
-            },
-            {
-              icon: Clock,
-              title: 'Office Hours',
-              lines: ['Mon-Fri: 9AM - 6PM', 'Sat: 10AM - 2PM'],
-              color: 'text-purple-600',
-              bg: 'bg-purple-50',
-            },
-          ].map((item) => (
-            <div key={item.title} className={`${item.bg} rounded-2xl p-6 text-center shadow-md`}>
-              <div className="flex justify-center mb-3">
-                <div className="bg-white rounded-full p-3 shadow-sm">
-                  <item.icon size={24} className={item.color} />
-                </div>
-              </div>
-              <h3 className="font-bold text-[#1B3A8A] mb-2">{item.title}</h3>
-              {item.lines.map((l) => (
-                <p key={l} className="text-gray-600 text-sm">{l}</p>
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
+      <div className="relative mx-auto max-w-[1240px] px-4 pb-[91px] pt-[20px] xl:px-0">
+        <h1 className="text-center font-fraunces wonk font-semibold text-[44px] leading-[63px] tracking-[0.12px] text-pata-maroon md:text-[65px]">
+          Contact Us
+        </h1>
 
-      {/* Form + Map */}
-      <section className="bg-white py-20">
-        <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-12">
-          {/* Form */}
-          <div>
-            <span className="text-[#E8760A] text-sm font-bold uppercase tracking-widest">Get in Touch</span>
-            <h2 className="text-3xl font-extrabold text-[#1B3A8A] mt-2 mb-6">Send Us a Message</h2>
+        <div className="mt-[33px] flex flex-col gap-[20px] lg:flex-row lg:items-start">
+          {/* Form card */}
+          <div className="rounded-[18px] bg-gradient-to-b from-[#fed192] to-[#f3b663] px-[20px] pb-[24px] pt-[21px] md:px-[35px] lg:min-h-[630px] lg:w-[925px] lg:shrink-0">
+            <h2 className="-ml-[6px] font-fraunces wonk font-bold text-[30px] leading-[1.23] text-pata-maroon md:text-[36px]">
+              Send us a message
+            </h2>
+            <p className="-ml-[5px] mt-[2px] max-w-[435px] font-jakarta text-[16px] leading-[1.26] text-pata-slate">
+              Tell us how we can help. Share your question and contact details so the right PATA team can follow up
+              with you.
+            </p>
 
             {submitted ? (
-              <div className="bg-green-50 border border-green-200 rounded-2xl p-10 text-center">
-                <div className="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                  <Check size={32} className="text-green-500" />
-                </div>
-                <h3 className="text-xl font-bold text-[#1B3A8A] mb-2">Message Sent!</h3>
-                <p className="text-gray-600 text-sm">Thank you! We'll get back to you within 24-48 hours.</p>
+              <div className="mt-[40px] rounded-[12px] bg-[#ebe7d3]/80 px-[24px] py-[48px] text-center">
+                <p className="font-fraunces wonk font-bold text-[28px] text-pata-maroon">Thank you!</p>
+                <p className="mt-[8px] font-jakarta text-[18px] text-pata-slate">
+                  Your message has been sent. The PATA team will get back to you soon.
+                </p>
                 <button
-                  onClick={() => setSubmitted(false)}
-                  className="mt-4 text-[#E8760A] text-sm font-semibold hover:underline"
+                  onClick={() => {
+                    setForm(emptyForm);
+                    setSubmitted(false);
+                  }}
+                  className="mt-[20px] font-dmsans font-semibold text-[18px] text-pata-orange hover:underline"
                 >
                   Send another message
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid sm:grid-cols-2 gap-4">
+              <form onSubmit={handleSubmit} className="mt-[16px]">
+                <div className="grid gap-x-[42px] gap-y-[14px] md:grid-cols-2">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Full Name *</label>
+                    <label htmlFor="c-name" className={labelCls}>Full name *</label>
                     <input
+                      id="c-name"
                       required
+                      autoComplete="name"
                       value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
-                      placeholder="Your full name"
+                      onChange={(e) => set('name', e.target.value)}
+                      placeholder="Enter your full name"
+                      className={`h-[49px] ${fieldCls}`}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Email *</label>
+                    <label htmlFor="c-email" className={labelCls}>Email address *</label>
                     <input
-                      required
+                      id="c-email"
                       type="email"
+                      required
+                      autoComplete="email"
                       value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
-                      placeholder="your@email.com"
+                      onChange={(e) => set('email', e.target.value)}
+                      placeholder="you@example.com"
+                      className={`h-[49px] ${fieldCls}`}
                     />
                   </div>
-                </div>
-                <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Phone</label>
+                    <label htmlFor="c-phone" className={labelCls}>Phone number</label>
                     <input
+                      id="c-phone"
                       type="tel"
+                      autoComplete="tel"
                       value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
-                      placeholder="+1 (555) 000-0000"
+                      onChange={(e) => set('phone', e.target.value)}
+                      placeholder="Enter your phone number"
+                      className={`h-[49px] ${fieldCls}`}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Subject *</label>
-                    <select
+                    <label htmlFor="c-subject" className={labelCls}>Subject *</label>
+                    <input
+                      id="c-subject"
                       required
                       value={form.subject}
-                      onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                      className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white"
-                    >
-                      <option value="">Select a subject</option>
-                      <option>Membership Inquiry</option>
-                      <option>Event Information</option>
-                      <option>Paatasala / Kalasala</option>
-                      <option>Foundation / Donation</option>
-                      <option>Volunteer</option>
-                      <option>General Inquiry</option>
-                    </select>
+                      onChange={(e) => set('subject', e.target.value)}
+                      placeholder="What would you like to discuss?"
+                      className={`h-[49px] ${fieldCls}`}
+                    />
                   </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Message *</label>
+
+                <div className="mt-[14px]">
+                  <label htmlFor="c-message" className={labelCls}>Your message *</label>
                   <textarea
+                    id="c-message"
                     required
-                    rows={5}
                     value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 resize-none"
-                    placeholder="How can we help you?"
+                    onChange={(e) => set('message', e.target.value)}
+                    placeholder="Write your message here..."
+                    className={`h-[187px] resize-none py-[11px] ${fieldCls}`}
                   />
                 </div>
-                <button
-                  type="submit"
-                  className="w-full bg-[#E8760A] hover:bg-orange-500 text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 hover:scale-[1.02]"
-                >
-                  Send Message <Send size={18} />
-                </button>
+
+                <div className="mt-[17px] flex flex-col gap-[16px] md:flex-row md:items-start md:justify-between">
+                  <label className="flex cursor-pointer items-center gap-[11px] font-jakarta text-[15px] text-pata-slate">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={form.consent}
+                      onChange={(e) => set('consent', e.target.checked)}
+                      className="size-[20px] shrink-0 cursor-pointer appearance-none rounded-[2px] bg-[#ebe7d3] bg-center bg-no-repeat outline-none checked:bg-pata-orange focus-visible:ring-2 focus-visible:ring-pata-orange"
+                      style={{
+                        backgroundImage: form.consent
+                          ? `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`
+                          : undefined,
+                      }}
+                    />
+                    I agree to be contacted about my inquiry.
+                  </label>
+                  <button
+                    type="submit"
+                    className="self-start rounded-[36px] bg-pata-orange px-[25px] py-[15px] font-dmsans font-semibold text-[22px] leading-[23.3px] tracking-[0.12px] text-white transition-colors hover:bg-pata-rust md:mt-[13px] md:self-auto"
+                  >
+                    Send Message
+                  </button>
+                </div>
               </form>
             )}
           </div>
 
-          {/* Map placeholder + Social */}
-          <div className="space-y-6">
-            <div className="rounded-2xl overflow-hidden shadow-xl h-72 bg-gradient-to-br from-[#1B3A8A] to-[#0D1F4E] flex items-center justify-center">
-              <div className="text-center text-white">
-                <MapPin size={48} className="mx-auto mb-3 text-orange-400" />
-                <p className="font-bold text-lg">PATA Headquarters</p>
-                <p className="text-blue-300 text-sm mt-1">1234 Telugu Way, Houston, TX 77001</p>
-                <a
-                  href="https://maps.google.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-4 inline-block bg-[#E8760A] hover:bg-orange-500 text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors"
+          {/* Info tiles */}
+          <div className="grid gap-[20px] sm:grid-cols-3 lg:w-[295px] lg:grid-cols-1 lg:gap-[30px]">
+            {infoCards.map((c) => (
+              <div
+                key={c.title}
+                className={`flex min-h-[190px] flex-col items-center justify-center px-[16px] py-[24px] text-center ${c.bg}`}
+              >
+                <span
+                  aria-hidden
+                  className="size-[36px]"
+                  style={{
+                    backgroundColor: c.accent,
+                    maskImage: `url("${contactImg(c.icon)}")`,
+                    WebkitMaskImage: `url("${contactImg(c.icon)}")`,
+                    maskSize: '36px 36px',
+                    WebkitMaskSize: '36px 36px',
+                  }}
+                />
+                <h3
+                  className="mt-[15px] font-fraunces wonk font-bold text-[18px] leading-[18.6px] tracking-[0.12px]"
+                  style={{ color: c.accent }}
                 >
-                  Open in Google Maps
-                </a>
-              </div>
-            </div>
-
-            <div className="bg-gray-50 rounded-2xl p-6">
-              <h3 className="font-bold text-[#1B3A8A] text-lg mb-4">Follow Us</h3>
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { icon: Facebook, label: 'Facebook', handle: '@PATAOfficial', color: 'bg-blue-600' },
-                  { icon: Twitter, label: 'Twitter', handle: '@PATA_USA', color: 'bg-sky-500' },
-                  { icon: Youtube, label: 'YouTube', handle: 'PATA Telugu', color: 'bg-red-600' },
-                  { icon: Instagram, label: 'Instagram', handle: '@pata.official', color: 'bg-pink-600' },
-                ].map((s) => (
-                  <a
-                    key={s.label}
-                    href="#"
-                    className="flex items-center gap-3 bg-white rounded-xl p-3 shadow-sm hover:shadow-md transition-all group"
-                  >
-                    <div className={`${s.color} text-white rounded-lg p-2`}>
-                      <s.icon size={18} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-[#1B3A8A]">{s.label}</div>
-                      <div className="text-xs text-gray-400">{s.handle}</div>
-                    </div>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="bg-gray-50 py-20">
-        <div className="max-w-3xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <span className="text-[#E8760A] text-sm font-bold uppercase tracking-widest">FAQ</span>
-            <h2 className="text-4xl font-extrabold text-[#1B3A8A] mt-2">Frequently Asked Questions</h2>
-            <div className="w-16 h-1 bg-[#E8760A] mx-auto mt-4" />
-          </div>
-          <div className="space-y-3">
-            {faqs.map((faq, idx) => (
-              <div key={idx} className="bg-white rounded-2xl shadow-sm overflow-hidden">
-                <button
-                  onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full flex items-center justify-between p-5 text-left"
-                >
-                  <span className="font-semibold text-[#1B3A8A] pr-4">{faq.q}</span>
-                  <ChevronRight
-                    size={20}
-                    className={`text-[#E8760A] shrink-0 transition-transform ${openFaq === idx ? 'rotate-90' : ''}`}
-                  />
-                </button>
-                {openFaq === idx && (
-                  <div className="px-5 pb-5 text-gray-600 text-sm leading-relaxed border-t border-gray-100 pt-3">
-                    {faq.a}
-                  </div>
-                )}
+                  {c.title}
+                </h3>
+                <div className={`mt-[4px] font-jakarta text-[16px] leading-[1.26] ${c.text}`}>
+                  {c.lines.map((l) =>
+                    c.href ? (
+                      <a key={l} href={c.href(l)} className="block hover:underline">
+                        {l}
+                      </a>
+                    ) : (
+                      <p key={l}>{l}</p>
+                    ),
+                  )}
+                </div>
               </div>
             ))}
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

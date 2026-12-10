@@ -8,10 +8,9 @@ interface HeaderProps {
 
 const navLinks = [
   { label: 'Home', page: 'home' },
-  { label: 'About Us', page: 'about' },
+  { label: 'About Us', page: 'aboutus' },
+  { label: 'What We Do', page: 'about' },
   { label: 'Events', page: 'events' },
-  { label: 'Foundation', page: 'foundation' },
-  { label: 'Membership', page: 'membership' },
   { label: 'Contact Us', page: 'contact' },
 ];
 

@@ -6,11 +6,9 @@ const asset = (name: string) => `${import.meta.env.BASE_URL}images/home/${name}`
 
 const quickLinks = [
   { label: 'Home', page: 'home' },
-  { label: 'About PATA', page: 'about' },
+  { label: 'About PATA', page: 'aboutus' },
   { label: 'Upcoming Events', page: 'events' },
   { label: 'Cultural Programs', page: 'programs' },
-  { label: 'PATA Foundation', page: 'foundation' },
-  { label: 'Membership', page: 'membership' },
   { label: 'Contact Us', page: 'contact' },
 ];
 
@@ -116,7 +114,7 @@ export default function Footer({ onNavigate }: FooterProps) {
               </a>
             </div>
             <button
-              onClick={() => handleNav('membership')}
+              onClick={() => handleNav('contact')}
               className="w-full rounded-[27px] bg-pata-brown px-[28px] py-[9.3px] font-jakarta font-semibold text-[16.3px] leading-[23.3px] tracking-[0.12px] text-white transition-colors hover:bg-[#5a2a00]"
             >
               Join PATA Today

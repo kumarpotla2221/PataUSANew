@@ -195,7 +195,7 @@ export default function About({ onNavigate }: AboutProps) {
               </p>
               <div className="mt-[14px] flex flex-wrap gap-[16px] md:gap-[35px]">
                 <button
-                  onClick={() => nav('membership')}
+                  onClick={() => nav('contact')}
                   className="rounded-[36px] border-2 border-pata-orange bg-pata-orange px-[23px] py-[13px] font-dmsans font-semibold text-[18px] leading-[23.3px] tracking-[0.12px] text-white transition-colors hover:border-pata-rust hover:bg-pata-rust md:text-[22px]"
                 >
                   Volunteer with PATA
